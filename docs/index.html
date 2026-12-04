@@ -1,0 +1,1872 @@
+<!doctype html>
+<html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8ldbboCq5tgkpNwJCkkS2hfDJh1ooDTqki9ivfaXDBk=' 'sha256-fT8VxOVjR+8vcF2rGbSN+RXSibhPKBue7LGyyk9wM5o='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; connect-src 'self'; frame-src https://www.facebook.com https://www.instagram.com https://www.youtube.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PR video analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--font-anthropic-sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--font-anthropic-serif:Georgia,serif;--cds-dur-slow:.3s;color-scheme:light}
+body{margin:0;background:#F3F4FA;color:#14163A;font-family:Inter,system-ui,sans-serif}
+#dash-root{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.pv-foot{max-width:1360px;margin:0 auto;padding:0 24px 32px;font-size:.8125rem;color:#5F6480}
+.adm-gate{position:fixed;inset:0;background:#F3F4FA;z-index:9999;display:flex;align-items:center;justify-content:center}
+.adm-gate.hidden{display:none}
+.adm-login{background:#fff;border:1px solid #E8EAF3;border-radius:24px;padding:40px;box-shadow:0 1px 2px rgba(20,22,58,.04),0 12px 32px rgba(20,22,58,.05);text-align:center;max-width:380px;width:90%}
+.adm-login h2{font-family:'Bricolage Grotesque',Inter,system-ui,sans-serif;font-size:28px;font-weight:800;margin-bottom:8px}
+.adm-login p{color:#4A4F6A;font-size:14px;margin-bottom:24px}
+.adm-login input{width:100%;padding:14px 16px;border:1px solid #E8EAF3;border-radius:12px;font:500 15px/1 Inter,system-ui,sans-serif;outline:none;margin-bottom:12px}
+.adm-login input:focus{border-color:#2E3192;box-shadow:0 0 0 3px rgba(46,49,146,.12)}
+.adm-login button{width:100%;padding:14px;border:0;border-radius:12px;background:#14163A;color:#fff;font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.adm-login button:hover{background:#2A2C5E}
+.adm-login .err{color:#D32F2F;font-size:13px;margin-top:8px;display:none}
+</style>
+<script src="assets/d3.min.js"></script>
+<script src="assets/dashboard-utils.js"></script>
+<script>
+window.PV_EMBED = true;
+window.dash = (function () {
+  var sets = { videos: { status: 'loading', data: [] }, community: { status: 'ok', data: [{"source": "Community", "sheet_count": 2, "entries": 19, "members": [{"name": "Amita Raj Thakur", "aliases": [], "status": "Active", "links": [{"platform": "Facebook", "url": "https://www.facebook.com/share/19S73zL1Gy/", "kind": "shared link"}, {"platform": "Instagram", "url": "https://www.instagram.com/rajamita667gm/", "kind": "profile"}], "issues": [], "entries": 1}, {"name": "Biva Dey", "aliases": ["Rimpa"], "status": "Active", "links": [{"platform": "Facebook", "url": "https://www.facebook.com/share/1HsGM9MKhE/", "kind": "shared link"}, {"platform": "Instagram", "url": "https://www.instagram.com/biva10516/", "kind": "profile"}, {"platform": "Facebook", "url": "https://www.facebook.com/share/p/1CP53TNGco/", "kind": "post"}], "issues": [], "entries": 2}, {"name": "Dharam Rajput", "aliases": [], "status": "Active", "links": [{"platform": "Instagram", "url": "https://www.instagram.com/reel/Ddt_0MWNFI4/", "kind": "post"}], "issues": [], "entries": 1}, {"name": "Mintu kumar yadav", "aliases": [], "status": "Registered", "links": [{"platform": "Facebook", "url": "https://www.facebook.com/share/1KV7D7bWPn/", "kind": "shared link"}, {"platform": "Instagram", "url": "https://www.instagram.com/thenaturalhealermintu/", "kind": "profile"}], "issues": [], "entries": 1}, {"name": "MUSKAN", "aliases": [], "status": "Active", "links": [{"platform": "Facebook", "url": "https://www.facebook.com/share/1E4abUyT3x/", "kind": "shared link"}, {"platform": "Instagram", "url": "https://www.instagram.com/thenaturalhealer014/", "kind": "profile"}], "issues": [], "entries": 1}, {"name": "Prince kumar prajapati", "aliases": [], "status": "Registered", "links": [{"platform": "Facebook", "url": "https://www.facebook.com/share/14rakcAyTau/", "kind": "shared link"}, {"platform": "Instagram", "url": "https://www.instagram.com/healer.pkp/", "kind": "profile"}], "issues": [], "entries": 1}, {"name": "Prof. Dr Mangala D N", "aliases": ["Prof Dr Mangala D N", "Mangala Narayana Shetty"], "status": "Active", "links": [{"platform": "Instagram", "url": "https://www.instagram.com/ghatavruksha/", "kind": "profile"}, {"platform": "Facebook", "url": "https://www.facebook.com/share/19h44bhQqL/", "kind": "shared link"}], "issues": ["Facebook: replace invalid or invitation link with a profile URL"], "entries": 3}, {"name": "Radhakrishna", "aliases": [], "status": "Active", "links": [{"platform": "Facebook", "url": "https://www.facebook.com/profile.php?id=61594566159874", "kind": "profile"}], "issues": ["Instagram: replace invalid or invitation link with a profile URL"], "entries": 1}, {"name": "Sandhya", "aliases": [], "status": "Active", "links": [{"platform": "Instagram", "url": "https://www.instagram.com/themenopower/", "kind": "profile"}], "issues": [], "entries": 1}, {"name": "Sanjay Majhi", "aliases": [], "status": "Active", "links": [{"platform": "Facebook", "url": "https://www.facebook.com/profile.php?id=61594486902577", "kind": "profile"}, {"platform": "Instagram", "url": "https://www.instagram.com/sanjaymajhi5656/", "kind": "profile"}, {"platform": "Instagram", "url": "https://www.instagram.com/sanjaymajhi5656u/", "kind": "profile"}], "issues": ["Instagram: multiple profiles supplied; confirm the correct account"], "entries": 2}, {"name": "Sarangkumar Kamleshbhai Prajapati", "aliases": [], "status": "Registered", "links": [{"platform": "Facebook", "url": "https://www.facebook.com/share/1BYs6KLabe/", "kind": "shared link"}, {"platform": "Instagram", "url": "https://www.instagram.com/khudkedoctorkhudbano/", "kind": "profile"}], "issues": [], "entries": 1}, {"name": "Shila Saha", "aliases": [], "status": "Registered", "links": [{"platform": "Facebook", "url": "https://www.facebook.com/share/1arDyxaZBH/", "kind": "shared link"}, {"platform": "Instagram", "url": "https://www.instagram.com/shila281115/", "kind": "profile"}], "issues": [], "entries": 1}, {"name": "Shivam Ramesh", "aliases": [], "status": "Active", "links": [{"platform": "Facebook", "url": "https://www.facebook.com/profile.php?id=61595123728077", "kind": "profile"}, {"platform": "Instagram", "url": "https://www.instagram.com/selfmastery_with_yogishiva/", "kind": "profile"}], "issues": [], "entries": 1}, {"name": "Tapan Prajapati", "aliases": [], "status": "Active", "links": [{"platform": "Facebook", "url": "https://www.facebook.com/share/v/1FthtWKTQp/", "kind": "post"}, {"platform": "Instagram", "url": "https://www.instagram.com/bachte_shekho_jeenasikho/", "kind": "profile"}], "issues": [], "entries": 1}, {"name": "Vandana", "aliases": [], "status": "Active", "links": [{"platform": "Instagram", "url": "https://www.instagram.com/reel/DdvtVKKK-UP/", "kind": "post"}], "issues": [], "entries": 1}]}] } }, calcs = {}, subs = [];
+  var api = {
+    colors: ['#3266ad', '#c2185b', '#2e7d6b', '#b26a00', '#6a4c93', '#5f6b7a', '#9c3d2b', '#3d7a3d'],
+    calc: function(id, o) { calcs[id] = o; },
+    data: function(id) {
+      if (calcs[id]) { var ins = calcs[id].inputs.map(api.data); var bad = ins.find(function(x) { return x.status !== 'ok'; }); if (bad) return { status: bad.status, data: [] }; if (!calcs[id].cache) calcs[id].cache = calcs[id].fn.apply(null, ins.map(function(x) { return x.data; })); return { status: 'ok', data: calcs[id].cache }; }
+      return sets[id] || { status: 'missing', data: [] };
+    },
+    onData: function(fn) { subs.push(fn); fn(); },
+    setLink: function(n) { try { history.replaceState(null, '', '#' + n); } catch (e) {} },
+    refresh: function() {},
+    _load: function() {
+      fetch('data.json', { cache: 'no-cache' }).then(function(r) { if (!r.ok) throw new Error('Data unavailable'); return r.json(); })
+        .then(function(rows) { sets.videos = { status: 'ok', data: PV.records(rows) }; PV.showFreshness(sets.videos.data); run(); })
+        .catch(function() { sets.videos = { status: 'error', data: [] }; run(); });
+      sets.checks = { status: 'loading', data: [] };
+      fetch('checks.json', { cache: 'no-cache' }).then(function(r) { if (!r.ok) throw new Error('Data unavailable'); return r.json(); })
+        .then(function(c) { if (c.status === 'unavailable') throw new Error('Checks unavailable'); (c.items || []).forEach(function(x) { x.url = PV.url(x.url); }); sets.checks = { status: 'ok', data: [c] }; run(); })
+        .catch(function() { sets.checks = { status: 'error', data: [] }; run(); });
+    }
+  };
+  var run = function() { subs.forEach(function(f) { f(); }); };
+  var t; window.addEventListener('resize', function() { clearTimeout(t); t = setTimeout(run, 150); });
+  return api;
+})();
+document.addEventListener('DOMContentLoaded', function () { window.dash._load(); });
+</script>
+</head><body>
+<div id="dash-root">
+<style>
+#dash-root{--dash-gutter:0}
+.vd{--ink:#14163A;--ink2:#4A4F6A;--mut:#4A4F6A;--mut2:#5F6480;--line:#E8EAF3;--line2:#F0F1F7;--bg:#F3F4FA;--card:#FFFFFF;--b1:#B9BEFF;--b2:#6E74F0;--b3:#2E3192;--lnk:#4A50D0;--acc:#FF6A3D;--accd:#B53C14;--ok:#137A4B;--okbg:#E3F6EC;--chip:#F0F1F7;--navy:#14163A;--sh:0 1px 2px rgba(20,22,58,.04),0 12px 32px rgba(20,22,58,.05);
+  --disp:'Bricolage Grotesque',var(--font-anthropic-sans),system-ui,sans-serif;--body:'Inter',var(--font-anthropic-sans),system-ui,sans-serif;
+  background:var(--bg);color:var(--ink);font-family:var(--body);border-radius:0}
+.vd *{box-sizing:border-box}
+.vd-in{max-width:1360px;margin:0 auto;padding:20px clamp(14px,2vw,24px) 64px;display:flex;flex-direction:column;gap:28px}
+.vd h1,.vd h2,.vd h3,.vd p{margin:0}
+.vd-hero{display:flex;flex-direction:column;gap:24px}
+.vd-topbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:10px 12px 10px 14px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(20,22,58,.04),0 8px 24px rgba(20,22,58,.04)}
+.vd-brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700}
+.vd-logo{width:36px;height:36px;border-radius:11px;background:var(--b3);display:flex;align-items:center;justify-content:center}
+.vd-links{display:flex;flex-wrap:wrap;gap:4px}
+.vd-links a{padding:11px 16px;border-radius:11px;color:var(--ink2);font-size:14px;font-weight:600;text-decoration:none}
+.vd-links a:hover{background:#F7F8FC;color:var(--ink)}
+.vd-links a[aria-current]{background:#EEF0FF;color:var(--b3)}
+.vd-month{margin-left:auto;flex:0 0 auto;font-weight:700;color:var(--ink)}
+.vd-head{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between}
+.vd-eye{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--accd)}
+.vd-eye::before{content:"";flex:0 0 8px;height:8px;border-radius:999px;background:var(--acc)}
+.vd-title{font-family:var(--disp);font-size:clamp(36px,4.6vw,52px);line-height:1;font-weight:800;letter-spacing:-.03em}
+.vd-sub{font-size:15px;line-height:1.5;color:var(--ink2);max-width:62ch}
+.vd-right{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.vd-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;font-size:12px;color:var(--mut2)}
+.vd-live{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:var(--okbg);color:var(--ok);font-weight:600}
+.vd-live::before{content:"";width:7px;height:7px;border-radius:50%;background:#1FA463}
+.vd-seg{display:flex;flex-wrap:wrap;gap:4px;padding:5px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(20,22,58,.04),0 8px 24px rgba(20,22,58,.05)}
+.vd-seg button{min-height:44px;padding:0 20px;border:0;border-radius:12px;cursor:pointer;font:600 14px/1 var(--body);background:transparent;color:var(--ink2)}
+.vd-seg button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:0 4px 12px rgba(20,22,58,.2)}
+.vd-ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.vd-in1{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 18px;display:flex;gap:14px;align-items:flex-start;box-shadow:var(--sh)}
+.vd-in1 .ic{flex:0 0 36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700}
+.vd-in1 .tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.vd-in1 .big{font-family:var(--disp);font-size:24px;font-weight:700;line-height:1.1;letter-spacing:-.01em}
+.vd-in1 .sm{font-size:13px;color:var(--ink2);line-height:1.45}
+.vd-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vd-tab{min-height:44px;padding:0 12px 0 14px;border-radius:999px;cursor:pointer;font:600 14px/1 var(--body);border:1px solid var(--line);background:#fff;color:var(--ink);display:inline-flex;align-items:center;gap:8px}
+.vd-tab[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+.vd-tab span{padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;background:var(--chip);color:var(--ink2)}
+.vd-tab[aria-pressed=true] span{background:rgba(255,255,255,.18);color:#fff}
+.vd-tab i,.vd-dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 9px}
+.vd-sel{margin-left:auto;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink2);font:600 14px/1 var(--body)}
+.vd-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.vd-kpi{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:10px;min-height:132px;box-shadow:var(--sh)}
+.vd-kpi:first-child{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 14px 34px rgba(20,22,58,.28)}
+.vd-kpi:first-child .l{color:rgba(255,255,255,.78)}
+
+.vd-kpi .l{font-size:13px;font-weight:600;color:var(--ink2)}
+.vd-kpi .v{font-family:var(--disp);font-size:36px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1;margin-top:auto}
+.vd-kpi .d{align-self:flex-start;padding:4px 10px;border-radius:10px;font-size:12px;line-height:1.4;font-weight:700;background:var(--okbg);color:var(--ok)}
+.vd-kpi .d.n{background:var(--chip);color:var(--ink2);font-weight:600}
+.vd-kpi:first-child .d{background:rgba(255,255,255,.14);color:#A7F3CF}.vd-kpi:first-child .d.n{background:rgba(255,255,255,.14);color:#fff}
+.vd-row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.vd-row.st{align-items:stretch}
+.vd-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:var(--sh);min-width:0;display:flex;flex-direction:column;gap:14px;position:relative}
+.vd-w3{flex:999 1 560px}.vd-w2{flex:1 1 380px}.vd-g3{flex:3 1 560px}.vd-g2{flex:2 1 380px}.vd-half{flex:1 1 440px}
+.vd-sticky{position:sticky;top:12px}
+.vd-ch{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:baseline}
+.vd-h2{font-family:var(--disp);font-size:22px;font-weight:700;letter-spacing:-.01em}
+.vd-sec{font-family:var(--disp);font-size:30px;font-weight:800;letter-spacing:-.02em;margin-top:8px}
+.vd-note{font-size:13px;color:var(--mut2)}
+.vd-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:16px}
+.vd-vc{display:flex;flex-direction:column;gap:10px;padding:8px 8px 14px;border-radius:20px;background:#fff;text-align:left;cursor:pointer;font:inherit;color:inherit;border:2px solid #fff;box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(20,22,58,.05);transition:border-color .15s,box-shadow .15s,transform .15s}
+.vd-vc:hover{border-color:#C9CCFF;transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,22,58,.08)}
+.vd-vc[aria-pressed=true]{border-color:var(--acc);box-shadow:0 14px 30px rgba(255,106,61,.2)}
+.vd button:focus-visible,.vd a:focus-visible,.vd input:focus-visible,.vd select:focus-visible{outline:2px solid var(--lnk);outline-offset:2px}
+.vd-th{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background-size:cover;background-position:center}
+.vd-th.has::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.35))}
+.vd-pl{position:relative;z-index:1;width:46px;height:46px;border-radius:999px;background:rgba(255,255,255,.94);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.vd-badge{position:absolute;z-index:1;left:8px;top:8px;padding:3px 8px;border-radius:999px;background:#fff;color:var(--ink2);font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.vd-id{position:absolute;z-index:1;right:8px;bottom:8px;padding:3px 7px;border-radius:6px;background:rgba(20,22,58,.8);color:#fff;font-size:11px;font-weight:600}
+.vd-rank{position:absolute;z-index:1;left:8px;bottom:8px;padding:3px 7px;border-radius:6px;background:var(--acc);color:#fff;font-size:11px;font-weight:700}
+.vd-vt{font-size:13px;font-weight:600;line-height:1.3;min-height:34px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.vd-vn{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.vd-vn b{font-family:var(--disp);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.vd-vn span,.vd-small{font-size:11px;color:var(--mut2)}
+.vd-gr{align-self:flex-start;display:inline-block;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;background:var(--okbg);color:var(--ok)}
+.vd-gr.n{background:var(--chip);color:var(--ink2)}
+.vd-rs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:8px 6px;border-radius:12px;background:var(--chip)}
+.vd-rs>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.vd-rs i{font-style:normal;font-size:10px;font-weight:700;color:var(--mut2);text-transform:uppercase;letter-spacing:.04em}
+.vd-rs b{font-family:var(--disp);font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.vd-rs b.p{font-size:13px;font-weight:600;color:var(--mut2);padding:2px 0 1px}
+.vd-rs em{font-style:normal;font-size:11px;color:var(--mut2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vd-age{position:absolute;z-index:1;left:8px;bottom:8px;padding:3px 7px;border-radius:6px;background:var(--b2);color:#fff;font-size:11px;font-weight:700}
+.vd-rch{font-size:11px;color:var(--mut2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-6px}
+.vd-more{align-self:center;min-height:46px;padding:0 20px;border-radius:14px;border:0;background:var(--ink);color:#fff;font:600 14px/1 var(--body);cursor:pointer}
+.vd-player{position:relative;display:flex;align-items:center;justify-content:center;border-radius:18px;overflow:hidden;background:#14163A;background-size:cover;background-position:center;width:100%;max-width:380px;margin:0 auto;aspect-ratio:9/14}
+.vd-player.wide{aspect-ratio:16/9;max-width:none}
+.vd-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.vd-play{position:relative;z-index:1;width:68px;height:68px;border-radius:999px;border:0;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.vd-ptag{position:absolute;z-index:1;left:12px;top:12px}
+.vd-plink{position:absolute;z-index:1;left:12px;right:12px;bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(20,22,58,.78);color:#fff;font-size:12px;font-weight:600}
+.vd-plink a{color:#fff}
+.vd-pnote{font-size:12px;color:var(--mut2);text-align:center}
+.vd-chips{display:flex;flex-wrap:wrap;gap:6px}
+.vd-chip{padding:4px 10px;border-radius:999px;background:var(--chip);color:var(--ink2);font-size:12px;font-weight:600}
+.vd-chip.g{background:var(--okbg);color:var(--ok)}.vd-chip.o{background:#FFEDE5;color:var(--accd)}
+.vd-sh{font-family:var(--disp);font-size:24px;line-height:1.15;font-weight:700}
+.vd-h3{font-size:13px;font-weight:600;color:var(--mut)}
+.vd-bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;height:190px}
+.vd-bar{display:flex;flex-direction:column;justify-content:flex-end;gap:5px;height:100%}
+.vd-bar .on{font-size:11px;font-weight:700;color:var(--accd)}
+.vd-bar .bv{font-family:var(--disp);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.vd-bar .bv.n{font-size:12px;font-weight:600;color:var(--mut2)}
+.vd-bar .bl{font-size:13px;font-weight:600}
+.vd-bar .bf{display:block;width:100%;border-radius:12px 12px 6px 6px}
+.vd-bar .bf.e{border:2px dashed #DADCEB;background:transparent}
+.vd-mt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.vd-mt th{font-size:12px;font-weight:600;color:var(--mut2);text-align:right;padding:0 0 6px;border-bottom:1px solid var(--line)}
+.vd-mt th:first-child,.vd-mt td:first-child{text-align:left}
+.vd-mt td{padding:7px 0;border-bottom:1px solid var(--line2);text-align:right}
+.vd-mt td:first-child{color:var(--ink2)}
+.vd-mt .na{color:#8A8FA8;font-weight:500;font-size:12px}
+.vd-mt .win{color:var(--ok);font-weight:700}
+.vd-link{font-size:14px;font-weight:600;color:var(--lnk)}
+.vd-open{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:14px;background:var(--ink);color:#fff!important;text-decoration:none}
+.vd-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mut)}
+.vd-legend span{display:flex;align-items:center;gap:6px}
+.vd-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.vd-chart{position:relative;min-height:260px}
+.vd-chart svg{display:block;width:100%;height:auto;font-family:var(--body)}
+.vd-pc{display:flex;flex-direction:column;gap:4px}
+.vd-pc .top{display:flex;justify-content:space-between;font-size:13px}
+.vd-pc .top b{font-weight:600;display:flex;align-items:center;gap:6px}
+.vd-pb{display:flex;align-items:center;gap:8px}
+.vd-pb .t{flex:1 1 auto;height:10px;background:#F0F1F7;border-radius:4px;overflow:hidden}
+.vd-pb .t i{display:block;height:100%;border-radius:4px}
+.vd-pb .n{width:56px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.vd-heat{overflow-x:auto}
+.vd-hg{min-width:480px;display:grid;grid-template-columns:48px repeat(6,minmax(0,1fr));gap:6px;align-items:center}
+.vd-hg .h{font-size:12px;color:var(--mut2);text-align:center}
+.vd-hg .d{font-size:12px;font-weight:600;color:var(--ink2)}
+.vd-hg .c{display:flex;align-items:center;justify-content:center;height:34px;border-radius:6px;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+.vd-hg .c.best{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--acc)}
+.vd-empty{font-size:13px;color:var(--mut2);padding:24px 0;text-align:center}
+.vd-top{display:grid;grid-template-columns:24px 48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 0;border:0;border-bottom:1px solid var(--line2);background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
+.vd-top:hover .tt b{color:var(--lnk)}
+.vd-top .r{font-family:var(--disp);font-size:18px;font-weight:800;color:var(--mut2);font-variant-numeric:tabular-nums}
+.vd-top .tb{position:relative;display:flex;align-items:center;justify-content:center;width:48px;height:60px;border-radius:8px;background-size:cover;background-position:center}
+.vd-top .tt{display:flex;flex-direction:column;gap:4px;min-width:0}
+.vd-top .tt b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vd-top .tt span{height:6px;background:#F0F1F7;border-radius:4px;overflow:hidden;display:block}
+.vd-top .tt i{display:block;height:100%;border-radius:4px}
+.vd-top .tv{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.vd-top .tv b{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.vd-mini{width:20px;height:20px;border-radius:999px;background:rgba(255,255,255,.94);display:flex;align-items:center;justify-content:center}
+.vd-src{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.vd-sc{border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;background:#fff}
+.vd-sc.best{border:2px solid var(--acc)}
+.vd-sc h3{font-size:16px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.vd-source-main{gap:18px}
+.vd-sm-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:#fff}
+.vd-sm{width:100%;border-collapse:separate;border-spacing:0;min-width:900px;font-variant-numeric:tabular-nums}
+.vd-sm th{padding:12px 14px;background:#F7F8FC;border-bottom:1px solid var(--line);font-size:12px;color:var(--mut);text-align:left;white-space:nowrap}
+.vd-sm th:first-child{position:sticky;left:0;z-index:2;background:#F7F8FC;min-width:190px}
+.vd-sm td{padding:0;border-bottom:1px solid var(--line2);border-right:1px solid var(--line2);vertical-align:top}
+.vd-sm tr:last-child td{border-bottom:0}.vd-sm td:last-child{border-right:0}
+.vd-sm .src{position:sticky;left:0;z-index:1;background:#fff;padding:15px 14px;min-width:190px}
+.vd-sm .src b{display:block;font-size:14px}.vd-sm .src span{display:block;margin-top:4px;font-size:11px;color:var(--mut2)}
+.vd-smc{all:unset;box-sizing:border-box;display:flex;min-width:170px;min-height:116px;width:100%;padding:14px;cursor:pointer;flex-direction:column;gap:7px;background:#fff}
+.vd-smc:hover{background:#F7F8FC}.vd-smc:focus-visible{outline:2px solid var(--lnk);outline-offset:-3px}
+.vd-smc .v{font-family:var(--disp);font-size:22px;font-weight:700;line-height:1.05}.vd-smc .l{font-size:11px;color:var(--mut2)}
+.vd-smc .r{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--ink2)}
+.vd-smc .cov{height:5px;background:#EEF0FF;border-radius:999px;overflow:hidden}.vd-smc .cov i{display:block;height:100%;border-radius:999px}
+.vd-smc.empty{cursor:default;color:#8A8FA8;justify-content:center}.vd-smc.empty:hover{background:#fff}
+.vd-sg{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.vd-sg div{display:flex;flex-direction:column;gap:1px}
+.vd-sg b{font-family:var(--disp);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.vd-sg span{font-size:12px;color:var(--mut2)}
+.vd-sg .w{color:var(--ok)}
+.vd-share{height:10px;border-radius:5px;background:#F0F1F7;overflow:hidden}
+.vd-share i{display:block;height:100%;background:var(--acc);border-radius:5px}
+.vd-cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.vd-cside{display:flex;flex-direction:column;gap:10px;min-width:0}
+.vd-cpick{display:flex;flex-direction:column;gap:4px}
+.vd-cpick label{font-size:12px;font-weight:600;color:var(--mut)}
+.vd-cpick input{font:500 14px/1 var(--body);min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);width:100%}
+.vd-ccard{display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;background:#F7F8FC;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}
+.vd-ccard .tb{flex:0 0 64px;height:80px;border-radius:8px;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center}
+.vd-ccard b{font-size:14px;display:block}
+.vd-cbars{display:flex;flex-direction:column;gap:10px}
+.vd-cb .lb{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:4px}
+.vd-cb .pair{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.vd-cb .side{height:22px;background:#F0F1F7;border-radius:6px;position:relative;overflow:hidden}
+.vd-cb .side.a{direction:rtl}
+.vd-cb .side i{display:block;height:100%;border-radius:6px}
+.vd-cb .side span{position:absolute;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);direction:ltr}
+.vd-cb .side.a span{right:8px}.vd-cb .side.b span{left:8px}
+.vd-verdict{padding:14px 16px;border-radius:16px;background:#FFF4EF;color:var(--accd);font-size:14px;font-weight:600}
+.vd-lb{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.vd-lb th{font-size:12px;font-weight:600;color:var(--mut2);text-align:left;padding:0 8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.vd-lb td{padding:8px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.vd-lb .num{text-align:right}
+.vd-lb .acc{font-weight:600;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vd-lb .bar{width:140px}
+.vd-lb .bar span{display:block;height:8px;border-radius:4px;background:#F0F1F7;overflow:hidden}
+.vd-lb .bar i{display:block;height:100%;border-radius:4px;background:var(--b2)}
+.vd-lb button{all:unset;cursor:pointer;color:var(--lnk);font-weight:600}
+.vd-lb button:focus-visible{outline:2px solid var(--lnk)}
+.vd-tools{display:flex;flex-wrap:wrap;gap:8px}
+.vd-tools input,.vd-tools select{font:500 13px/1 var(--body);min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.vd-tools input{flex:1 1 14rem;min-width:0}
+.vd-tw{overflow:auto;max-height:34rem;border:1px solid var(--line);border-radius:18px}
+.vd-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;font-variant-numeric:tabular-nums;background:#fff}
+.vd-tbl th{position:sticky;background:#fff;color:var(--mut2);font-weight:600;font-size:12px;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:2}
+.vd-tbl .r1 th{top:0;height:34px}
+.vd-tbl .r2 th{top:34px}
+.vd-tbl th[rowspan]{vertical-align:bottom}
+.vd-tbl th.grp{text-align:center;color:var(--ink);font-size:13px}
+.vd-tbl th button{all:unset;cursor:pointer}
+.vd-tbl td{padding:7px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.vd-tbl .num{text-align:right}
+.vd-tbl .ms{border-left:1px solid var(--line)}
+.vd-tbl .g2{background:#F7F7FF}.vd-tbl .g7{background:#F0F1FF}.vd-tbl .g30{background:#E9EAFF}.vd-tbl .gall{background:#FFF4EF}
+.vd-tbl .stk{position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 var(--line)}
+.vd-tbl th.stk{z-index:3}
+.vd-tbl a{color:inherit;text-decoration:underline;text-decoration-color:#DADCEB;text-underline-offset:2px}
+.vd-tbl a:hover{text-decoration-color:currentColor;color:var(--lnk)}
+.vd-tbl tbody tr:hover td{background:#F7F8FC}
+.vd-tbl .st{color:#8A8FA8;font-size:12px}
+.vd-tbl .late{color:var(--accd);font-size:11px;margin-left:3px}
+.vd-tbl .pbtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:999px;background:var(--chip);margin-right:6px;vertical-align:middle}
+.vd-tbl .pbtn:hover{background:#E4E6FF}
+.vd-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:var(--chip);color:var(--ink2)}
+.vd-pill.ok{background:var(--okbg);color:var(--ok)}.vd-pill.w{background:#FFEDE5;color:var(--accd)}.vd-pill.b{background:#FDECEC;color:#B42318}
+.vd-fix{display:flex;flex-direction:column}
+.vd-fix div{display:grid;grid-template-columns:auto 64px 1fr;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2);font-size:13px}
+.vd-fix b{font-variant-numeric:tabular-nums;text-align:right}
+.vd-tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(20,22,58,.12);padding:6px 10px;font-size:12px;white-space:nowrap;z-index:5}
+.vd-tip .k{color:var(--mut2)}
+.vd-cost-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.vd-cst{border-radius:18px;padding:16px 18px;background:#F7F8FC;display:flex;flex-direction:column;gap:6px}
+.vd-cst .l{font-size:13px;font-weight:600;color:var(--ink2)}
+.vd-cst .v{font-family:var(--disp);font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
+.vd-cst .s{font-size:12px;color:var(--mut2)}
+.vd-cst.hi{background:var(--ink);color:#fff}.vd-cst.hi .l{color:rgba(255,255,255,.78)}.vd-cst.hi .s{color:rgba(255,255,255,.7)}
+.vd-cst.best{background:#FFF4EF}.vd-cst.best .v{font-size:20px;line-height:1.2;color:var(--accd)}
+.vd-csrc{display:flex;flex-direction:column;gap:12px}
+.vd-csrc .r{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:13px}
+.vd-csrc .r b{font-weight:600}
+.vd-csrc .t{height:12px;background:var(--line2);border-radius:999px;overflow:hidden}
+.vd-csrc .t i{display:block;height:100%;border-radius:999px}
+.vd-csrc .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vd-csrc .n strong{font-family:var(--disp);font-size:16px}
+.vd-ctw{overflow-x:auto}
+.vd-ct{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;min-width:960px}
+.vd-ct th{font-size:12px;font-weight:600;color:var(--mut2);text-align:right;padding:0 8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.vd-ct th:first-child,.vd-ct td:first-child,.vd-ct th:nth-child(2),.vd-ct td:nth-child(2){text-align:left}
+.vd-ct td{padding:9px 8px;border-bottom:1px solid var(--line2);text-align:right;white-space:nowrap}
+.vd-ct td:first-child{font-weight:600;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.vd-ct .cpk{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.vd-ct .cpk span{width:90px;height:8px;background:var(--line2);border-radius:999px;overflow:hidden;display:block}
+.vd-ct .cpk i{display:block;height:100%;border-radius:999px;background:var(--b2)}
+.vd-ct tr.top1 td:first-child{color:var(--accd)}
+.vd-ct .na{color:var(--mut2);font-weight:500}
+#fix-list .vd-ct th,#fix-list .vd-ct td{text-align:left}
+#fix-list .vd-ct{min-width:1000px}
+.vd-snapnote{max-width:360px;font-size:12px;line-height:1.45;color:var(--ink2);text-align:right;margin:0}
+@media (max-width:720px){.vd-snapnote{text-align:left;max-width:none}}
+.vd-gt{min-width:640px}.vd-gt th,.vd-gt td{text-align:left!important}
+.vd-gmore summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--lnk);padding:6px 0}
+.vd-gsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.vd-gchip{border-radius:16px;padding:12px 16px;background:#F7F8FC;display:flex;flex-direction:column;gap:2px}
+.vd-gchip .l{font-size:13px;font-weight:600;color:var(--ink2)}
+.vd-gchip .s{line-height:1.45}
+.vd-gchip b{font-family:var(--disp);font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.vd-gchip .s{font-size:12px;color:var(--mut2)}
+@media (max-width:720px){.vd-csrc .r{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}.vd-csrc .t{grid-column:1/-1;grid-row:2}.vd-csrc .n{white-space:normal}.vd-cst .v{font-size:26px}}
+.dash-skeleton{color:transparent!important}
+[data-dash-source-state=refreshing]{opacity:.5;transition:opacity var(--cds-dur-slow,.3s)}
+@media (max-width:720px){.vd-sel{margin-left:0}.vd-right{align-items:flex-start}.vd-kpi .v{font-size:24px}.vd-cmp{grid-template-columns:1fr}.vd-sticky{position:static}.vd-lb .bar{display:none}}
+@media (prefers-reduced-motion:reduce){.vd-vc{transition:none}.vd-vc:hover{transform:none}}
+
+.vd-tabrow{display:flex;flex-wrap:wrap;gap:8px}
+.vd-help summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--lnk);list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:32px}
+.vd-help summary::-webkit-details-marker{display:none}
+.vd-help summary::before{content:"+";display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:999px;background:#EEF0FF;font-weight:700}
+.vd-help[open] summary::before{content:"–"}
+.vd-help p{margin-top:6px}
+/* comments and sheet check */
+.vd-qs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.vd-q{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:14px;background:#F7F8FC;border:1px solid var(--line2);text-decoration:none;color:inherit;min-width:0}
+.vd-q:hover{border-color:#C9CCFF}
+.vd-q p{font-size:14px;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+.vd-q .m{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12px;color:var(--mut2)}
+.vd-q .m b{color:var(--lnk);font-weight:600}
+.vd-ct td.wrap{white-space:normal;min-width:260px;max-width:440px;line-height:1.4}
+#ck-body .vd-ct{min-width:900px}
+#ck-body .vd-ct td,#ck-body .vd-ct th{text-align:left}
+#ck-body .vd-ct a{color:var(--lnk);font-weight:600;text-decoration:none}
+.vd-cbox .vd-q{background:#fff}
+/* phones */
+@media (max-width:640px){
+  .vd-in{gap:18px;padding:10px 12px 40px}
+  .vd-topbar{flex-wrap:nowrap;gap:6px;padding:6px;border-radius:16px}
+  .vd-brand{font-size:0;gap:0;flex:0 0 auto}
+  .vd-logo{width:34px;height:34px}
+  .vd-links{flex-wrap:nowrap;overflow-x:auto;min-width:0;flex:1 1 auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .vd-links::-webkit-scrollbar,.vd-tabrow::-webkit-scrollbar,.vd-ins::-webkit-scrollbar,.vd-src::-webkit-scrollbar{display:none}
+  .vd-links a{padding:10px 11px;font-size:13px;white-space:nowrap}
+  .vd-month{min-height:40px;padding:0 8px;font-size:13px;max-width:110px}
+  .vd-hero{gap:16px}
+  .vd-head{gap:14px}
+  .vd-title{font-size:34px}
+  .vd-sub{font-size:13.5px}
+  .vd-right{width:100%;align-items:stretch}
+  .vd-meta{justify-content:flex-start}
+  .vd-seg{flex-wrap:nowrap;width:100%}
+  .vd-seg button{flex:1 1 0;padding:0 4px;min-height:40px;font-size:13px}
+  .vd-ins{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:0 -12px;padding:2px 12px 6px;scroll-padding:0 12px;scrollbar-width:none}
+  .vd-ins>*{flex:0 0 84%;scroll-snap-align:start}
+  .vd-in1{padding:14px;border-radius:18px}
+  .vd-in1 .big{font-size:20px}
+  .vd-nav{flex-direction:column;align-items:stretch;gap:10px}
+  .vd-nav{min-width:0;width:100%}
+  .vd-tabrow{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px;padding:0 12px;width:calc(100% + 24px);scrollbar-width:none}
+  .vd-tab{flex:0 0 auto;min-height:40px;font-size:13px}
+  .vd-sel{margin-left:0;width:100%}
+  .vd-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .vd-kpi{padding:14px;min-height:0;gap:8px;border-radius:18px}
+  .vd-kpi .l{font-size:12px}
+  .vd-kpi .v{font-size:24px}
+  .vd-kpi .d{font-size:11px;padding:3px 8px}
+  .vd-card{padding:16px 14px;border-radius:20px;gap:12px}
+  .vd-h2{font-size:20px}
+  .vd-row{gap:18px}
+  /* source x platform: one block per source, a labelled row per platform */
+  .vd-sm-wrap{border:0;border-radius:0;background:transparent;overflow:visible}
+  .vd-sm{min-width:0;display:block}
+  .vd-sm thead{display:none}
+  .vd-sm tbody,.vd-sm tr{display:block}
+  .vd-sm tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;margin-bottom:10px}
+  .vd-sm td{display:block;border-right:0;min-width:0}
+  .vd-sm td[data-label]:nth-of-type(odd){border-left:1px solid var(--line2)}
+  .vd-sm .src{grid-column:1/-1}
+  .vd-smc .r{font-size:11px;gap:4px}
+  .vd-smc .l{font-size:10.5px}
+  .vd-sm td.none{display:none}
+  .vd-sm .src{position:static;min-width:0;padding:12px 14px;background:#F7F8FC}
+  .vd-sm td[data-label]::before{content:attr(data-label);display:block;padding:10px 12px 0;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut2)}
+  .vd-smc{min-width:0;min-height:0;padding:6px 12px 12px;gap:5px}
+  .vd-smc .v{font-size:20px}
+  .vd-src{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:0 -14px;padding:2px 14px 6px;scrollbar-width:none}
+  .vd-src>*{flex:0 0 86%;scroll-snap-align:start}
+  .vd-sg b{font-size:19px}
+  /* video wall: two per row */
+  .vd-wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .vd-vc{padding:5px 5px 10px;gap:6px;border-radius:16px}
+  .vd-th{aspect-ratio:3/4;border-radius:11px}
+  .vd-pl{width:36px;height:36px}
+  .vd-badge{left:6px;top:6px;padding:2px 7px;font-size:10px}
+  .vd-id,.vd-rank{font-size:10px;bottom:6px;padding:2px 6px}
+  .vd-id{right:6px}.vd-rank{left:6px}
+  .vd-vt{font-size:12px;min-height:31px;padding:0 3px}
+  .vd-vn{flex-direction:column;align-items:flex-start;gap:0;padding:0 3px}
+  .vd-vn b{font-size:18px}
+  .vd-vn span{font-size:10.5px}
+  .vd-gr{font-size:10.5px;padding:3px 7px;margin-left:3px}
+  .vd-mt{font-size:12.5px}
+  .vd-mt th{font-size:11px}
+  .vd-mt .na{font-size:10.5px}
+  .vd-mt td{padding:7px 2px}
+  /* cost per view */
+  .vd-cost-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .vd-cost-top>:first-child,.vd-cost-top>:last-child{grid-column:1/-1}
+  .vd-cst{padding:12px 14px;border-radius:16px}
+  .vd-cst .v{font-size:22px}
+  .vd-csrc .r{grid-template-columns:minmax(0,1fr);row-gap:5px}
+  .vd-csrc .t{grid-row:auto;grid-column:auto}
+  .vd-csrc .n{text-align:left}
+  .vd-ct td:first-child,.vd-ct th:first-child{position:sticky;left:0;z-index:1;background:#fff;max-width:150px;box-shadow:1px 0 0 var(--line)}
+  .vd-fix div{grid-template-columns:auto 1fr;row-gap:4px}
+  .vd-fix b{text-align:left}
+  .vd-fix .vd-note{grid-column:1/-1}
+  .vd-tools input,.vd-tools select{flex:1 1 100%}
+  .vd-tw{max-height:28rem;border-radius:14px}
+  .vd-ccard .tb{flex-basis:56px;height:70px}
+  .vd-player{max-width:300px}
+  .vd-player.wide{max-width:none}
+}
+
+/* sources > channels > videos pages */
+.vd-off{display:none!important}
+.vd-browse{display:flex;flex-direction:column;gap:18px}
+.vd-browse[hidden],#recent[hidden]{display:none}
+.vd-btitle{font-family:var(--disp);font-size:clamp(26px,3.4vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.vd-crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--mut2)}
+.vd-crumb a{color:var(--lnk);text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
+.vd-crumb a:hover{text-decoration:underline}.vd-crumb b{color:var(--ink)}
+.vd-sbx{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.vd-sbox{display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:20px;border:1px solid var(--line);background:#fff;text-decoration:none;color:inherit;box-shadow:var(--sh);transition:border-color .15s,transform .15s}
+.vd-sbox:hover,.vd-chc:hover{border-color:#C9CCFF;transform:translateY(-2px)}
+.vd-sbox:focus-visible,.vd-chl:focus-visible,.vd-chf .go:focus-visible{outline:2px solid var(--lnk);outline-offset:2px}
+.vd-sbox h3{font-family:var(--disp);font-size:20px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.vd-sbox .go,.vd-chf .go{font-family:var(--body);font-size:13px;font-weight:600;color:var(--lnk);white-space:nowrap;text-decoration:none}
+.vd-kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px}
+.vd-kv.wide{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.vd-kv div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.vd-kv b{font-family:var(--disp);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vd-kv span{font-size:11.5px;color:var(--mut2);line-height:1.3}
+.vd-chg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.vd-chc{display:flex;flex-direction:column;border-radius:20px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);transition:border-color .15s,transform .15s;overflow:hidden;min-width:0}
+.vd-chl{display:flex;flex-direction:column;gap:14px;padding:16px 16px 14px;color:inherit;text-decoration:none;flex:1}
+.vd-chh{display:flex;gap:12px;align-items:center;min-width:0}
+.vd-chh .tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.vd-chh .tx b{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vd-av{flex:0 0 52px;width:52px;height:52px;border-radius:50%;background:#EEF0FF center/cover no-repeat;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--line)}
+.vd-av.lg{flex-basis:72px;width:72px;height:72px}
+.vd-cline{font-size:12.5px;font-weight:600;color:var(--ink2);background:#F7F8FC;border-radius:10px;padding:8px 10px;line-height:1.4}
+.vd-chf{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line2);background:#FBFBFE;min-height:44px}
+.vd-pf{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;min-width:0}
+.vd-pf a{color:var(--lnk);text-decoration:none;font-weight:600;white-space:nowrap}
+.vd-pf a:hover{text-decoration:underline}
+.vd-cbox{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:16px;background:#F7F8FC}
+@media (max-width:640px){
+  .vd-chg{grid-template-columns:minmax(0,1fr)}
+  .vd-kv b{font-size:17px}
+  .vd-av.lg{width:56px;height:56px;flex-basis:56px}
+  .vd-sbox{padding:14px}
+  .vd-sbx{gap:10px}
+}
+
+/* channel performance */
+.vd-pace{position:relative;display:block;width:140px;height:10px;border-radius:999px;background:var(--line2)}
+.vd-pace i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--ok)}
+.vd-pace i.b{background:var(--acc)}
+.vd-pace b{position:absolute;top:-3px;width:2px;height:16px;margin-left:-1px;background:var(--ink);border-radius:2px}
+.vd-dl td a,.vd-sct td a{color:var(--ink);font-weight:600;text-decoration:none}
+.vd-dl td a:hover,.vd-sct td a:hover{color:var(--lnk);text-decoration:underline}
+.vd-alg{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.vd-al{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;border:1px solid var(--line);background:#fff;text-decoration:none;color:inherit;transition:border-color .15s}
+.vd-al:hover{border-color:#C9CCFF}
+.vd-why{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.vd-why .vd-pill{font-size:12px;padding:4px 10px;border-radius:10px;white-space:normal;line-height:1.35}
+.vd-scg{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.vd-scc{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:18px;border:1px solid var(--line);background:#fff;min-width:0}
+.vd-scc .vd-chh{margin-bottom:6px}
+.vd-scc .tx b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:14px}
+.vd-av.sq{border-radius:12px;width:54px;height:68px;flex:0 0 54px;border:0;cursor:pointer;box-shadow:none}
+.vd-scr{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,9rem) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:12.5px;cursor:pointer;padding:3px 4px;border-radius:8px}
+.vd-scr:hover{background:#F7F8FC}.vd-scr:focus-visible{outline:2px solid var(--lnk)}
+.vd-scr .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2)}
+.vd-scr .bar{height:8px;background:var(--line2);border-radius:999px;overflow:hidden}
+.vd-scr .bar i{display:block;height:100%;background:var(--b2);border-radius:999px}
+.vd-scr b{font-variant-numeric:tabular-nums;font-size:12.5px}
+.vd-calw{overflow-x:auto;border:1px solid var(--line);border-radius:16px}
+.vd-cal{border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.vd-cal th{font-weight:600;color:var(--mut2);padding:8px 0;min-width:26px;text-align:center;border-bottom:1px solid var(--line)}
+.vd-cal th.sun{color:var(--accd)}
+.vd-cal .nm{position:sticky;left:0;background:#fff;text-align:left;padding:6px 12px;white-space:nowrap;z-index:1}
+.vd-cal tr .nm:last-child{position:static;color:var(--mut2)}
+.vd-cal td{text-align:center;height:30px;border-bottom:1px solid var(--line2)}
+.vd-cal td.on{color:var(--ok);font-weight:700;cursor:pointer;background:#EAF7F0}
+.vd-cal td.on:hover{background:#D3F0E0}
+.vd-cal td.off{background:#FFF6F2}
+.vd-cal td.pre{background:#F7F8FC}
+.vd-cal a{color:var(--ink);font-weight:600;text-decoration:none}
+@media (max-width:640px){
+  .vd-alg,.vd-scg{grid-template-columns:minmax(0,1fr)}
+  .vd-pace{width:90px}
+  .vd-scr{grid-template-columns:minmax(0,7rem) minmax(0,1fr) auto}
+}
+</style>
+
+
+
+<div class="vd" id="admMain"><div class="vd-in">
+
+<div class="vd-topbar">
+  <div class="vd-brand"><span class="vd-logo"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#FFFFFF"></path></svg></span>PR Video Analytics</div>
+  <nav class="vd-links" aria-label="Sections"><a href="#overview" aria-current="page">Overview</a><a href="#/recent">Recent uploads</a><a href="#/sources">Sources</a><a href="#/source/Community">Community</a><a href="#wall-card">Videos</a><a href="#compare">Compare</a><a href="#comments">Comments</a><a href="#sheet-check">Sheet check</a><a href="#all-videos">All videos</a></nav>
+  <select class="vd-sel vd-month" id="f-month" aria-label="Month"><option value="">All months</option></select>
+</div>
+<div class="vd-browse" id="browse" hidden></div>
+
+<section class="vd-card" aria-label="Sources" id="src-home">
+  <div class="vd-ch"><div><h2 class="vd-h2">Sources</h2><p class="vd-note" style="margin-top:4px">Click a source to see its channels, then a channel to watch its videos with their costing.</p></div></div>
+  <div class="vd-sbx" id="src-boxes"></div>
+</section>
+<section class="vd-hero" id="overview" data-source="videos">
+  <header class="vd-head">
+    <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+      <p class="vd-eye">PR video analytics · Inhouse ai videos · Sanjay Agency · Internal PR</p>
+      <h1 class="vd-title">Video performance</h1>
+      <p class="vd-sub">Day 1 = counts 24 hours after upload · Day 7 = counts after the first 7 days · Day 30 = counts after the first 30 days · All time = counts today. Click any video to watch it.</p>
+    </div>
+    <div class="vd-right">
+      <div class="vd-meta"><span class="vd-live">Live data</span><span id="upd">Instagram via Apify · Facebook and YouTube via Bright Data · own Facebook Pages via Meta Graph API</span></div>
+      <div class="vd-seg" role="group" aria-label="Snapshot" id="seg">
+        <button type="button" data-s="d2" aria-pressed="false">Day 1</button>
+        <button type="button" data-s="d7" aria-pressed="true">Day 7</button>
+        <button type="button" data-s="d30" aria-pressed="false">Day 30</button>
+        <button type="button" data-s="all" aria-pressed="false">All time</button>
+      </div>
+      <p class="vd-snapnote" id="snap-note" hidden></p>
+    </div>
+  </header>
+  <div class="vd-ins" id="insights" aria-label="Key insights"></div>
+</section>
+
+<nav class="vd-nav" aria-label="Platform" id="tabs"></nav>
+
+<section class="vd-kpis" aria-label="Totals">
+  <div class="vd-kpi"><span class="l" id="k-l-views">Views</span><span class="v dash-skeleton" data-source="kpis" data-where="key=d7|All|All" data-field="views">—</span><span class="d n" data-source="kpis" data-where="key=d7|All|All" data-field="views_delta">—</span></div>
+  <div class="vd-kpi"><span class="l">Likes</span><span class="v dash-skeleton" data-source="kpis" data-where="key=d7|All|All" data-field="likes">—</span><span class="d n" data-source="kpis" data-where="key=d7|All|All" data-field="likes_delta">—</span></div>
+  <div class="vd-kpi"><span class="l">Comments</span><span class="v dash-skeleton" data-source="kpis" data-where="key=d7|All|All" data-field="comments">—</span><span class="d n" data-source="kpis" data-where="key=d7|All|All" data-field="comments_delta">—</span></div>
+  <div class="vd-kpi"><span class="l">Shares</span><span class="v dash-skeleton" data-source="kpis" data-where="key=d7|All|All" data-field="shares">—</span><span class="d n" data-source="kpis" data-where="key=d7|All|All" data-field="shares_delta">—</span></div>
+  <div class="vd-kpi"><span class="l">Engagement rate</span><span class="v dash-skeleton" data-source="kpis" data-where="key=d7|All|All" data-field="eng">—</span><span class="d n" data-source="kpis" data-where="key=d7|All|All" data-field="captured">—</span></div>
+  <div class="vd-kpi"><span class="l">Median views / video</span><span class="v dash-skeleton" data-source="kpis" data-where="key=d7|All|All" data-field="median">—</span><span class="d n" data-source="kpis" data-where="key=d7|All|All" data-field="hit1k">—</span></div>
+</section>
+
+<section class="vd-card vd-w3" aria-label="Recently uploaded videos" id="recent" data-source="videos thumbs" hidden>
+  <div class="vd-ch">
+    <div><h2 class="vd-h2">Recently uploaded</h2><p class="vd-note" style="margin-top:4px" id="rc-note">Newest first. Day 1 = views 24 hours after upload, Day 7 = after 7 days, Now = views today.</p></div>
+    <div class="vd-seg" role="group" aria-label="Uploaded in" id="rc-seg">
+      <button type="button" data-d="2" aria-pressed="false">Last 2 days</button>
+      <button type="button" data-d="7" aria-pressed="true">Last 7 days</button>
+      <button type="button" data-d="30" aria-pressed="false">Last 30 days</button>
+    </div>
+  </div>
+  <div class="vd-wall" id="rc-wall"></div>
+  <button type="button" class="vd-more" id="rc-more" hidden>Show more videos</button>
+</section>
+
+<section class="vd-card vd-source-main" aria-label="Source and platform response comparison" id="sources">
+  <div class="vd-ch"><div><h2 class="vd-h2">Source × platform response</h2><p class="vd-note" style="margin-top:4px">Compare coverage and performance at the selected Day 1, Day 7 or Day 30 snapshot.</p></div><span class="vd-note">Click a cell to filter the dashboard</span></div>
+  <div class="vd-sm-wrap"><table class="vd-sm" data-source="videos"><thead id="src-matrix-head"></thead><tbody id="src-matrix"></tbody></table></div>
+  <div class="vd-ch"><h3 class="vd-h3">Overall source scorecard</h3><span class="vd-note">Latest views per video · the orange card leads on average views</span></div>
+  <div class="vd-src" id="src-cards" data-source="src_score"></div>
+</section>
+
+<div class="vd-row">
+  <section class="vd-card vd-w3" aria-label="Video wall" id="wall-card">
+    <div class="vd-ch"><h2 class="vd-h2">Video wall</h2><span class="vd-note" id="wall-note">—</span></div>
+    <div class="vd-wall" id="wall" data-source="videos thumbs"></div>
+    <button type="button" class="vd-more" id="more" hidden>Show more videos</button>
+  </section>
+  <aside class="vd-card vd-w2 vd-sticky" aria-label="Selected video" id="deep" data-source="videos">
+    <div class="vd-player" id="d-player">
+      <span class="vd-badge vd-ptag" id="d-badge">—</span>
+      <button type="button" class="vd-play" id="d-play" aria-label="Play video"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#14163A"></path></svg></button>
+      <div class="vd-plink"><span id="d-id">—</span><a id="d-watch" href="#" target="_blank" rel="noopener">Watch ↗</a></div>
+    </div>
+    <p class="vd-pnote" id="d-pnote" hidden></p>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="vd-chips" id="d-chips"></div>
+      <h2 class="vd-sh" id="d-title">—</h2>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <h3 class="vd-h3">Views at each snapshot and all time</h3>
+      <div class="vd-bars" id="d-bars"></div>
+    </div>
+    <table class="vd-mt"><thead><tr><th>Metric</th><th>Day 1</th><th>Day 7</th><th>Day 30</th><th>All time</th></tr></thead><tbody id="d-rows"></tbody></table>
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <a class="vd-link vd-open" id="d-open" href="#" target="_blank" rel="noopener">Open original post</a>
+      <button type="button" class="vd-link" id="d-cmp" style="all:unset;cursor:pointer;font-size:14px;font-weight:600;color:var(--lnk)">Compare with another video →</button>
+    </div>
+  </aside>
+</div>
+
+<h2 class="vd-sec">Comparisons</h2>
+
+<section class="vd-card" aria-label="Compare two videos" id="compare">
+  <div class="vd-ch"><h2 class="vd-h2">Compare two videos</h2><span class="vd-note">Pick any two by ID or account. Bars are scaled per row.</span></div>
+  <div class="vd-cmp">
+    <div class="vd-cside"><div class="vd-cpick"><label for="cmp-a">Video A</label><input id="cmp-a" list="cmp-list" placeholder="VID-0022 or account name" autocomplete="off"></div><div id="cmp-a-card"></div></div>
+    <div class="vd-cside"><div class="vd-cpick"><label for="cmp-b">Video B</label><input id="cmp-b" list="cmp-list" placeholder="VID-0039 or account name" autocomplete="off"></div><div id="cmp-b-card"></div></div>
+  </div>
+  <datalist id="cmp-list"></datalist>
+  <div class="vd-cbars" id="cmp-bars" data-source="videos"></div>
+  <p class="vd-verdict" id="cmp-verdict" hidden></p>
+</section>
+
+<section class="vd-card" aria-label="Cost per view" id="cost" hidden>
+  <div class="vd-ch"><div><h2 class="vd-h2">Cost per view</h2><p class="vd-note" style="margin-top:4px" id="cost-sub">What each source and account cost for the views it brought.</p></div><span class="vd-note">From the PR Video Costs sheet · lower ₹ per 1,000 views is better</span></div>
+  <div id="cost-body" data-source="videos"></div>
+</section>
+
+<h2 class="vd-sec">Channel performance</h2>
+
+<section class="vd-card" aria-label="Delivery and payments" id="delivery">
+  <div class="vd-ch"><div><h2 class="vd-h2">Delivery &amp; payments</h2><p class="vd-note" style="margin-top:4px">Each monthly contract: videos promised vs posted, whether the channel is on pace, and what it has earned so far.</p></div><select class="vd-sel" id="dl-month" aria-label="Month"></select></div>
+  <div id="dl-body" style="display:flex;flex-direction:column;gap:14px"></div>
+</section>
+
+<section class="vd-card" aria-label="Channel alerts" id="alerts">
+  <div class="vd-ch"><div><h2 class="vd-h2">Channels to look at</h2><p class="vd-note" style="margin-top:4px">Too expensive per view, low reach, view counts hidden, or behind on delivery. Click one to open the channel.</p></div><span class="vd-note" id="al-note">—</span></div>
+  <div id="al-body" style="display:flex;flex-direction:column;gap:12px"></div>
+</section>
+
+<section class="vd-card" aria-label="Same video on different channels" id="same-content">
+  <div class="vd-ch"><div><h2 class="vd-h2">Same video, different channels</h2><p class="vd-note" style="margin-top:4px">The same video sent to several channels is the fairest test of a channel: the content is identical, only the channel differs.</p></div><span class="vd-note" id="sc-note">—</span></div>
+  <div id="sc-body" style="display:flex;flex-direction:column;gap:12px"></div>
+</section>
+
+<section class="vd-card" aria-label="Topics" id="topics">
+  <div class="vd-ch"><div><h2 class="vd-h2">Topics that work</h2><p class="vd-note" style="margin-top:4px">Average views by what the video is about, best first. Use it to choose the next videos to send.</p></div><span class="vd-note" id="tp-note">—</span></div>
+  <div id="tp-body"></div>
+</section>
+
+<section class="vd-card" aria-label="What people ask in the comments" id="comments">
+  <div class="vd-ch"><div><h2 class="vd-h2">What people ask in the comments</h2><p class="vd-note" style="margin-top:4px">Comments under our videos, sorted by what people ask for: price, a contact number, where to get it, how to order, help for an illness. Shows which videos and channels bring real interest, not just views.</p></div><span class="vd-note" id="cm-note">—</span></div>
+  <div id="cm-body" style="display:flex;flex-direction:column;gap:14px"></div>
+</section>
+
+<section class="vd-card" aria-label="Internal PR posting calendar" id="calendar">
+  <div class="vd-ch"><div><h2 class="vd-h2">Internal PR posting calendar</h2><p class="vd-note" style="margin-top:4px">Which influencer posted on which day: the last 30 days, or the month chosen at the top.</p></div></div>
+  <div id="cal-body" style="display:flex;flex-direction:column;gap:10px"></div>
+</section>
+
+<section class="vd-card" aria-label="All videos" id="all-videos">
+  <div class="vd-ch"><h2 class="vd-h2">All videos: Day 1, Day 7, Day 30 and all time</h2><span class="vd-note"><span id="count-shown">—</span> shown</span></div>
+  <details class="vd-help"><summary>How to read this table</summary><p class="vd-note">Day 1 = views, likes, comments and shares once 24 hours have passed since upload; Day 7 = after the first 7 days; Day 30 = after the first 30 days; All time = today (re-checked every week; "As of" is its date). The refresh runs four times a day, so each count is taken within a few hours of the mark. A small "d18" means that capture was taken late, on day 18. "Added late" means the video was already past that day when it was first tracked (posted before tracking began or added to the sheet late), so that count can no longer be fetched. Press ▶ to watch, click a number to open the post, click a header to sort; scroll sideways for Day 30.</p></details>
+  <div class="vd-tools">
+    <input id="f-search" type="search" placeholder="Search account, VID-0022 or a link" aria-label="Search videos">
+    <select id="f-status" aria-label="Status"><option value="">Any status</option></select>
+  </div>
+  <div class="vd-tw">
+    <table class="vd-tbl" data-source="videos" data-row-key="video">
+      <thead>
+        <tr class="r1">
+          <th rowspan="2" class="stk" data-field="video"><button data-k="video">Video</button></th>
+          <th rowspan="2" data-field="account"><button data-k="account">Account</button></th>
+          <th rowspan="2" data-field="platform"><button data-k="platform">Platform</button></th>
+          <th rowspan="2" data-field="source"><button data-k="source">Source</button></th>
+          <th rowspan="2" data-field="published"><button data-k="published">Posted</button></th>
+          <th colspan="4" class="grp ms g2">Day 1</th>
+          <th colspan="4" class="grp ms g7">Day 7</th>
+          <th colspan="4" class="grp ms g30">Day 30</th>
+          <th colspan="5" class="grp ms gall">All time</th>
+          <th rowspan="2" data-field="status"><button data-k="status">Status</button></th>
+        </tr>
+        <tr class="r2">
+          <th class="num ms g2" data-field="d2_views"><button data-k="d2_views">Views</button></th><th class="num g2" data-field="d2_likes"><button data-k="d2_likes">Likes</button></th><th class="num g2" data-field="d2_comments"><button data-k="d2_comments">Comments</button></th><th class="num g2" data-field="d2_shares"><button data-k="d2_shares">Shares</button></th>
+          <th class="num ms g7" data-field="d7_views"><button data-k="d7_views">Views</button></th><th class="num g7" data-field="d7_likes"><button data-k="d7_likes">Likes</button></th><th class="num g7" data-field="d7_comments"><button data-k="d7_comments">Comments</button></th><th class="num g7" data-field="d7_shares"><button data-k="d7_shares">Shares</button></th>
+          <th class="num ms g30" data-field="d30_views"><button data-k="d30_views">Views</button></th><th class="num g30" data-field="d30_likes"><button data-k="d30_likes">Likes</button></th><th class="num g30" data-field="d30_comments"><button data-k="d30_comments">Comments</button></th><th class="num g30" data-field="d30_shares"><button data-k="d30_shares">Shares</button></th>
+          <th class="num ms gall" data-field="views"><button data-k="views">Views</button></th><th class="num gall" data-field="likes"><button data-k="likes">Likes</button></th><th class="num gall" data-field="comments"><button data-k="comments">Comments</button></th><th class="num gall" data-field="shares"><button data-k="shares">Shares</button></th><th class="gall" data-field="alltime_at"><button data-k="alltime_at">As of</button></th>
+        </tr>
+      </thead>
+      <tbody id="tb-all"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="vd-card" aria-label="Sheet mistakes" id="sheet-check">
+  <div class="vd-ch"><div><h2 class="vd-h2">Sheet mistakes</h2><p class="vd-note" style="margin-top:4px">Checked on every refresh in the 3 video sheets and the PR Video Costs sheet. Fix these in the sheet; the next refresh picks the fix up.</p></div><span class="vd-note" id="ck-note">—</span></div>
+  <div id="ck-body" style="display:flex;flex-direction:column;gap:14px"></div>
+</section>
+
+<section class="vd-card" aria-label="To fix" id="to-fix">
+  <div class="vd-ch"><h2 class="vd-h2">To fix</h2><span class="vd-note">Videos without numbers, and what to do</span></div>
+  <div class="vd-fix" id="fix" data-source="status"></div>
+  <h3 class="vd-h3" style="margin-top:8px">Links to check</h3>
+  <div class="vd-ctw" id="fix-list" data-source="videos"></div>
+</section>
+
+</div></div>
+
+<script>
+function pvKpis(videos) {
+    const L = ['d2', 'd7', 'd30', 'all'], P = { d7: 'd2', d30: 'd7', all: 'd7' }, plats = ['All', ...new Set(videos.map(v => v.platform))], srcs = ['All', ...new Set(videos.map(v => v.source))];
+    const f = (l, k) => l === 'all' ? k : l + '_' + k;
+    const sum = (rs, k) => rs.reduce((a, v) => a + (Number(v[k]) || 0), 0);
+    const out = [];
+    for (const p of plats) for (const s of srcs) {
+      const rs = videos.filter(v => (p === 'All' || v.platform === p) && (s === 'All' || v.source === s));
+      L.forEach((l) => {
+        const cap = rs.filter(v => v[f(l, 'views')] != null), views = sum(cap, f(l, 'views'));
+        const has = (k) => cap.some(v => v[f(l, k)] != null) ? sum(cap, f(l, k)) : null;
+        const vs = cap.map(v => v[f(l, 'views')]).sort((a, b) => a - b);
+        const row = { key: l + '|' + p + '|' + s, views, likes: has('likes'), comments: has('comments'), shares: has('shares'),
+          eng: views ? (sum(cap, f(l, 'likes')) + sum(cap, f(l, 'comments')) + sum(cap, f(l, 'shares'))) / views : null,
+          median: vs.length ? (vs.length % 2 ? vs[(vs.length - 1) / 2] : (vs[vs.length / 2 - 1] + vs[vs.length / 2]) / 2) : null,
+          hit1k: vs.length ? vs.filter(x => x >= 1000).length / vs.length : null,
+          captured: cap.length, videos: rs.length };
+        for (const k of ['views', 'likes', 'comments', 'shares']) {
+          if (!P[l]) { row[k + '_delta'] = null; continue; }
+          const both = rs.filter(v => v[f(l, k)] != null && v[f(P[l], k)] != null && (l !== 'all' || (v.alltime_age ?? -1) > (v.d7_age ?? 99))), a = sum(both, f(P[l], k));
+          row[k + '_delta'] = both.length && a ? sum(both, f(l, k)) / a - 1 : null;
+          row[k + '_pairs'] = both.length;
+        }
+        out.push(row);
+      });
+    }
+    return out;
+}
+dash.calc('kpis', {
+  inputs: ['videos'], title: 'Headline figures by snapshot, platform and source',
+  description: 'For each snapshot (Day 1, 7, 30, all time) and filter: sums over videos captured at that snapshot, engagement rate, median views, share of videos past 1,000 views, and growth vs the previous snapshot over videos captured at both.',
+  fn: pvKpis
+});
+
+function pvSrcScore(videos) {
+    const total = videos.reduce((a, v) => a + (Number(v.views) || 0), 0);
+    return [...new Set(videos.map(v => v.source))].map(source => {
+      const rs = videos.filter(v => v.source === source), w = rs.filter(v => v.views != null), vs = w.map(v => v.views).sort((a, b) => a - b);
+      const views = vs.reduce((a, b) => a + b, 0), inter = w.reduce((a, v) => a + (v.likes || 0) + (v.comments || 0) + (v.shares || 0), 0);
+      return { source, videos: rs.length, with_views: w.length, views, avg: w.length ? Math.round(views / w.length) : null,
+        median: vs.length ? vs[Math.floor((vs.length - 1) / 2)] : null, hit1k: vs.length ? vs.filter(x => x >= 1000).length / vs.length : null,
+        eng: views ? inter / views : null, share: total ? views / total : 0 };
+    });
+}
+dash.calc('src_score', {
+  inputs: ['videos'], title: 'Source scorecard',
+  description: 'Per source sheet, using latest views: videos, videos with a view count, total and average views, median, share of videos past 1,000 views, engagement rate, and share of all views.',
+  fn: pvSrcScore
+});
+
+dash.calc('status', {
+  inputs: ['videos'], title: 'Videos to fix',
+  description: 'Count of videos per fetch problem, with the next step for each.',
+  fn: (videos) => {
+    const steps = {
+      'No view count': 'The post opens but the platform does not show its view count (mostly new Facebook reels). It is retried at Day 1, Day 7 and Day 30, and the Apify backup asks for it every morning.',
+      'Fetch failed': 'Link deleted, private or wrong. Open it and replace the link in the sheet row shown below.',
+      'No public link': 'Internal PR sheet has a Drive file only. Add the live post link in the sheet.',
+      'Not fetched': 'New in the sheet; fetched in the next daily refresh.'
+    };
+    return Object.keys(steps).map(status => ({ status, videos: videos.filter(v => v.status === status).length, next_step: steps[status] })).filter(r => r.videos > 0);
+  }
+});
+
+(function () {
+  const EMBED = !!window.PV_EMBED; // the standalone (GitHub) page can play videos inline; the Claude dashboard links out
+  const L = ['d2', 'd7', 'd30'], L4 = ['d2', 'd7', 'd30', 'all'], LBL = { d2: 'Day 1', d7: 'Day 7', d30: 'Day 30', all: 'All time' }, OFF = { d2: 1, d7: 7, d30: 30 };
+  const BLUES = { d2: '#B9BEFF', d7: '#6E74F0', d30: '#2E3192', all: '#FF6A3D' };
+  const PCOL = { Facebook: '#3B6FE0', Instagram: '#F0508A', YouTube: '#F04438', 'Drive file': '#5F6480' };
+  const TINT = { Facebook: '#E4E6FF', Instagram: '#FFE1EA', YouTube: '#FFE4D6', 'Drive file': '#E4E8F1' };
+  const HEAT = ['#EEF0FF', '#C9CCFF', '#959BFF', '#4A50D0', '#2E3192'];
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const PLAY = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#14163A"></path></svg>';
+  const PLAYS = '<svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#14163A"></path></svg>';
+  const big = (n) => n == null ? '—' : n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M' : n >= 1000 ? (n / 1000).toFixed(n >= 1e5 ? 0 : 1).replace(/\.0$/, '') + 'K' : String(Math.round(n));
+  const full = (n) => n == null ? '' : Math.round(n).toLocaleString('en-IN');
+  const pct = (x) => x == null ? '—' : (x * 100).toFixed(1) + '%';
+  const pct0 = (x) => x == null ? '—' : Math.round(x * 100) + '%';
+  const sgn = (x) => (x >= 0 ? '+' : '−') + Math.abs(Math.round(x * 100)) + '%';
+  const dmy = (iso, add) => { if (!iso) return '—'; const d = new Date(iso.slice(0, 10) + 'T00:00:00'); d.setDate(d.getDate() + (add || 0)); return d.getDate() + ' ' + MON[d.getMonth()]; };
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const title = (v) => v.title || v.account || v.source;
+  const eng = (v) => v.views ? ((v.likes || 0) + (v.comments || 0) + (v.shares || 0)) / v.views : null;
+  const statusText = (v, l) => {
+    if (l === 'all') return v.status === 'No public link' ? 'No link' : v.status === 'Fetch failed' ? 'Failed' : 'No count';
+    const st = v[l + '_status'] || '';
+    if (st.startsWith('Due 2')) return 'Due ' + dmy(v[l + '_due']);
+    if (st === 'Due now') return 'Due now';
+    if (st === 'Missed') return 'Missed';
+    if (st === 'Added late') return 'Added late';
+    if (st === 'No public link') return 'No link';
+    if (st.startsWith('Captured')) return 'No count';
+    return '—';
+  };
+  const host = (v) => ({ Facebook: 'Facebook', Instagram: 'Instagram', YouTube: 'YouTube' }[v.platform] || 'Google Drive');
+
+  // ---- players and thumbnails
+  const ytId = (u) => (String(u).match(/(?:youtu\.be\/|shorts\/|[?&]v=|embed\/)([\w-]{11})/) || [])[1];
+  function embed(v) {
+    const u = v.post_url || v.url || '';
+    let m;
+    if ((m = ytId(u))) return { src: 'https://www.youtube.com/embed/' + m + '?rel=0&autoplay=1', wide: !/shorts\//.test(u) };
+    if ((m = u.match(/instagram\.com\/(?:[^/]+\/)?(?:p|reel|reels|tv)\/([\w-]+)/))) return { src: 'https://www.instagram.com/p/' + m[1] + '/embed/', wide: false };
+    if ((m = u.match(/drive\.google\.com\/file\/d\/([\w-]+)/))) return { src: 'https://drive.google.com/file/d/' + m[1] + '/preview', wide: false };
+    if (/facebook\.com|fb\.watch/.test(u)) {
+      const id = (u.match(/\/(?:reel|videos)\/(\d{6,})/) || [])[1];
+      const href = id ? 'https://www.facebook.com/watch/?v=' + id : u;
+      return { src: 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(href) + '&show_text=false&autoplay=true&width=380', wide: false };
+    }
+    return null;
+  }
+  let THUMBS = new Map(); // small inline thumbnails for the Claude dashboard, which cannot load images from the web
+  function thumb(v) {
+    if (!EMBED) return THUMBS.get(v.video) || null;
+    if (v.thumb) return v.thumb;
+    const y = ytId(v.post_url || v.url || '');
+    return y ? 'https://i.ytimg.com/vi/' + y + '/hqdefault.jpg' : null;
+  }
+  function paintThumb(node, v) {
+    const t = thumb(v);
+    node.style.backgroundColor = TINT[v.platform] || '#E4E8F1';
+    if (t) { node.style.backgroundImage = 'url("' + t + '")'; node.classList.add('has'); } else node.style.backgroundImage = '';
+  }
+
+  const S = { recentDays: 7, recentN: 12, snap: 'd7', plat: 'All', src: 'All', sel: null, playing: false, wallN: 12, sortKey: null, sortDir: -1, auto: true, accAll: false, cmpA: null, cmpB: null };
+  let rows = [], byId = new Map(), ALL = [], KC = {};
+  // ---- month: every section counts the videos posted in the chosen month (by post date); '' = all months
+  const monthOf = (v) => (v.published || '').slice(0, 7);
+  function applyMonth() { rows = S.month ? ALL.filter(v => monthOf(v) === S.month) : ALL; }
+  function drawMonth() {
+    const sel = $('f-month'), months = [...new Set(ALL.map(monthOf).filter(Boolean))].sort().reverse();
+    if (S.month && !months.includes(S.month)) { S.month = ''; applyMonth(); }
+    sel.textContent = '';
+    [['', 'All months'], ...months.map(m => [m, monLabel(m)])].forEach(([k, t]) => { const o = el('option', null, t); o.value = k; o.selected = k === S.month; sel.appendChild(o); });
+  }
+  $('f-month').addEventListener('change', (e) => {
+    S.month = e.target.value; try { localStorage.setItem('pv-month', S.month); } catch (x) {}
+    applyMonth(); S.wallN = 12; drawAll(); route();
+  });
+  // headline figures and the source scorecard for the chosen month (all months: the dashboard's own calcs)
+  const kpiData = () => S.month ? { status: 'ok', data: KC['k' + S.month] || (KC['k' + S.month] = pvKpis(rows)) } : dash.data('kpis');
+  const srcData = () => S.month ? { status: 'ok', data: KC['s' + S.month] || (KC['s' + S.month] = pvSrcScore(rows)) } : dash.data('src_score');
+
+  function filtered() { return rows.filter(v => (S.plat === 'All' || v.platform === S.plat) && (S.src === 'All' || v.source === S.src)); }
+  function prev(l) { return { d7: 'd2', d30: 'd7', all: 'd7' }[l]; }
+  function watch(id, scroll) { S.sel = id; S.playing = true; drawWall(); drawDeep(); if (scroll) $('deep').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+
+  // ---- controls
+  document.querySelectorAll('#seg button').forEach(b => b.addEventListener('click', () => { S.snap = b.dataset.s; S.auto = false; S.wallN = 12; drawAll(); }));
+  $('more').addEventListener('click', () => { S.wallN += 12; drawWall(); });
+  $('dl-month').addEventListener('change', (e) => { S.dlMonth = e.target.value; drawDelivery(); });
+  $('d-play').addEventListener('click', () => { S.playing = true; drawDeep(); });
+  $('d-cmp').addEventListener('click', () => { S.cmpA = S.sel; $('cmp-a').value = S.sel; drawCompare(); $('compare').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('cmp-b').focus(); });
+
+  function drawSeg() {
+    document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === S.snap)));
+    // how many videos have reached the selected mark, and when the next ones do
+    const note = $('snap-note'), l = S.snap;
+    if (l === 'all') { note.hidden = true; return; }
+    const w = filtered(), got = w.filter(v => v[l + '_views'] != null).length;
+    const next = w.filter(v => v[l + '_views'] == null && v[l + '_due'] && String(v[l + '_status'] || '').startsWith('Due'))
+      .map(v => v[l + '_due'].slice(0, 10)).sort();
+    const mark = { d2: '24 hours', d7: '7 days', d30: '30 days' }[l];
+    note.hidden = false;
+    if (got) { note.textContent = got + ' videos have their ' + LBL[l] + ' count (' + mark + ' after upload).' + (next.length ? ' ' + next.length + ' more reach it by ' + dmy(next[next.length - 1]) + '.' : ''); return; }
+    if (!next.length) { note.textContent = 'No ' + LBL[l] + ' counts for this filter.'; return; }
+    const first = next[0], sameDay = next.filter(d => d === first).length;
+    const inWeek = next.filter(d => d <= dmyIso(first, 7)).length;
+    note.textContent = 'No video has reached ' + mark + ' yet. The first ' + (sameDay === 1 ? 'one reaches' : sameDay + ' reach') + ' it on ' + dmy(first)
+      + (inWeek > sameDay ? ', and ' + inWeek + ' by ' + dmy(dmyIso(first, 7)) : '') + '. Their ' + LBL[l] + ' counts will show here then.';
+  }
+  const dmyIso = (iso, add) => { const d = new Date(iso.slice(0, 10) + 'T00:00:00'); d.setDate(d.getDate() + add); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  function drawTabs() {
+    const nav = $('tabs'); nav.textContent = ''; const tabRow = el('div', 'vd-tabrow');
+    const plats = [...new Set(rows.map(v => v.platform))].sort((a, b) => rows.filter(v => v.platform === b).length - rows.filter(v => v.platform === a).length);
+    ['All', ...plats].forEach(p => {
+      const b = el('button', 'vd-tab'); b.type = 'button'; b.setAttribute('aria-pressed', String(p === S.plat));
+      if (p !== 'All') { const i = el('i'); i.style.background = PCOL[p] || '#5F6480'; b.appendChild(i); }
+      b.append(p, el('span', null, String(p === 'All' ? rows.length : rows.filter(v => v.platform === p).length)));
+      b.addEventListener('click', () => { S.plat = p; S.wallN = 12; drawAll(); });
+      tabRow.appendChild(b);
+    });
+    nav.appendChild(tabRow);
+    const sel = el('select', 'vd-sel'); sel.id = 'f-source'; sel.setAttribute('aria-label', 'Source');
+    ['All', ...new Set(rows.map(v => v.source))].forEach(s => { const o = el('option', null, s === 'All' ? 'All sources' : s); o.value = s; o.selected = s === S.src; sel.appendChild(o); });
+    sel.addEventListener('change', () => { S.src = sel.value; S.wallN = 12; drawAll(); });
+    nav.appendChild(sel);
+  }
+
+  // ---- insights (hero)
+  function drawInsights() {
+    const box = $('insights'); box.textContent = '';
+    const w = rows.filter(v => v.views != null), total = d3.sum(w, v => v.views);
+    if (!w.length) return;
+    const card = (icon, bg, fg, bigText, small) => { const c = el('div', 'vd-in1'), ic = el('span', 'ic', icon); ic.style.background = bg; ic.style.color = fg; const tx = el('div', 'tx'); tx.append(el('span', 'big', bigText), el('span', 'sm', small)); c.append(ic, tx); box.appendChild(c); };
+    const src = d3.rollups(w, g => d3.sum(g, v => v.views), v => v.source).sort((a, b) => b[1] - a[1])[0];
+    const srcN = rows.filter(v => v.source === src[0]).length;
+    card('★', '#FFE4D6', '#B53C14', pct0(src[1] / total) + ' of views', src[0] + ' drive this from ' + pct0(srcN / rows.length) + ' of the videos (' + srcN + ' of ' + rows.length + ').');
+    const hit = w.filter(v => v.views >= 1000).length, huge = w.filter(v => v.views >= 100000).length;
+    card('↑', '#E3F6EC', '#137A4B', pct0(hit / w.length) + ' crossed 1K', hit + ' of ' + w.length + ' videos passed 1,000 views; ' + huge + ' passed 1 lakh.');
+    const acc = d3.rollups(w, g => [d3.sum(g, v => v.views), g.length], v => v.account || '—').sort((a, b) => b[1][0] - a[1][0])[0];
+    card('◆', '#E4E6FF', '#2E3192', big(acc[1][0]) + ' views', 'Top account: ' + acc[0] + ', across ' + acc[1][1] + ' videos.');
+    const pl = d3.rollups(w, g => [d3.mean(g, v => v.views), g.length], v => v.platform).filter(p => p[1][1] >= 5).sort((a, b) => b[1][0] - a[1][0]);
+    if (pl.length >= 2) card('▶', '#FFE1EA', '#A3134A', pl[0][0], 'Highest average views per video: ' + big(pl[0][1][0]) + ', ' + (pl[0][1][0] / Math.max(1, pl[1][1][0])).toFixed(1) + '× ' + pl[1][0] + '.');
+  }
+
+  // ---- KPIs
+  function drawKpis() {
+    const k = kpiData(), key = S.snap + '|' + S.plat + '|' + S.src;
+    const r = k.status === 'ok' ? k.data.find(x => x.key === key) : null;
+    $('k-l-views').textContent = S.snap === 'all' ? 'All-time views' : 'Views at ' + LBL[S.snap];
+    document.querySelectorAll('.vd-kpi [data-source="kpis"]').forEach(e => {
+      e.dataset.where = 'key=' + key; e.classList.remove('dash-skeleton');
+      const f = e.dataset.field;
+      if (!r) { e.textContent = '—'; return; }
+      if (f.endsWith('_delta')) {
+        const x = r[f], n = r[f.replace('_delta', '_pairs')];
+        const pending = (f === 'comments_delta' || f === 'shares_delta') && r[f.replace('_delta', '')] == null;
+        e.className = 'd' + (x == null ? ' n' : '');
+        e.textContent = pending ? 'Arrives with the next refresh' : S.snap === 'd2' ? 'First snapshot' : x == null ? (S.snap === 'all' ? 'Growth since Day 7 shows after the weekly re-check' : 'No video has both ' + LBL[prev(S.snap)] + ' and ' + LBL[S.snap] + ' yet') : (S.snap === 'all' ? sgn(x) + ' since Day 7 · ' : sgn(x) + ' vs ' + LBL[prev(S.snap)] + ' · ') + n + ' videos';
+      } else if (f === 'captured') { e.className = 'd n'; e.textContent = r.captured + ' of ' + r.videos + ' videos captured'; }
+      else if (f === 'hit1k') { e.className = 'd n'; e.textContent = r.hit1k == null ? '—' : pct0(r.hit1k) + ' of videos past 1K views'; }
+      else if (f === 'eng') e.textContent = pct(r.eng);
+      else if (f === 'median') e.textContent = r.median == null ? '—' : big(r.median);
+      else e.textContent = r.captured && r[f] != null ? big(r[f]) : '—';
+    });
+  }
+
+  // ---- wall + deep dive
+  function ranked() {
+    const l = S.snap;
+    return filtered().slice().sort((a, b) => (b[l + '_views'] ?? -1) - (a[l + '_views'] ?? -1) || (b.views ?? -1) - (a.views ?? -1));
+  }
+  function tile(v, l, idx, active, onClick) {
+    const b = el('button', 'vd-vc'); b.type = 'button'; b.dataset.v = v.video; b.setAttribute('aria-pressed', String(active));
+    const val = v[l + '_views'];
+    b.setAttribute('aria-label', 'Play ' + title(v) + ', ' + v.platform + ', ' + (val != null ? full(val) + ' views at ' + LBL[l] : statusText(v, l) + ' at ' + LBL[l]));
+    const th = el('span', 'vd-th'); paintThumb(th, v);
+    const pl = el('span', 'vd-pl'); pl.innerHTML = PLAY;
+    const bd = el('span', 'vd-badge'); const dot = el('i', 'vd-dot'); dot.style.background = PCOL[v.platform] || '#5F6480'; bd.append(dot, v.platform);
+    th.append(pl, bd, el('span', 'vd-id', v.video));
+    if (idx < 3 && val != null) th.append(el('span', 'vd-rank', '#' + (idx + 1)));
+    const vn = el('span', 'vd-vn'); vn.append(el('b', null, val != null ? big(val) : '—'), el('span', null, val != null ? (l === 'all' ? 'views · all time' : 'views · ' + LBL[l]) : statusText(v, l)));
+    const p = prev(l), a = p && v[p + '_views'], later = l !== 'all' || (v.alltime_age ?? -1) > (v[p + '_age'] ?? 99), gr = val != null && a && later ? val / a - 1 : null;
+    const g = el('span', 'vd-gr' + (gr == null ? ' n' : ''), l === 'all' ? (gr != null ? sgn(gr) + ' since Day 7' : v.alltime_at ? 'As of ' + dmy(v.alltime_at) : 'Posted ' + dmy(v.published)) : l === 'd2' ? (v.d7_views != null && v.d2_views ? sgn(v.d7_views / v.d2_views - 1) + ' by Day 7' : 'Posted ' + dmy(v.published)) : gr != null ? sgn(gr) + ' vs ' + LBL[p] : 'Posted ' + dmy(v.published));
+    b.append(th, el('span', 'vd-vt', title(v)), vn, g);
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  function drawWall() {
+    const list = ranked(), l = S.snap, wall = $('wall'); wall.textContent = '';
+    if (!S.sel || !list.find(v => v.video === S.sel)) { S.sel = list[0] && list[0].video; S.playing = false; }
+    list.slice(0, S.wallN).forEach((v, idx) => wall.appendChild(tile(v, l, idx, v.video === S.sel, () => {
+      S.sel = v.video; S.playing = true; drawWall(); drawDeep(); if (window.innerWidth < 1000) $('deep').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    })));
+    $('wall-note').textContent = list.length + ' videos · sorted by ' + LBL[l] + ' views · click one to ' + (EMBED ? 'play it' : 'open its breakdown');
+    $('more').hidden = S.wallN >= list.length;
+    $('more').textContent = 'Show more videos (' + (list.length - Math.min(S.wallN, list.length)) + ' left)';
+  }
+  // ---- recently uploaded: newest first, with the Day 1 / Day 7 marks and today's count side by side
+  const upTime = (v) => { const t = Date.parse(v.published_at || (v.published ? v.published + 'T00:00:00+05:30' : '')); return isNaN(t) ? null : t; };
+  const agoText = (h) => h < 1 ? 'Just now' : h < 24 ? Math.floor(h) + 'h ago' : Math.floor(h / 24) + 'd ago';
+  const istStamp = (t, exact) => new Date(t).toLocaleString('en-IN', exact
+    ? { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }
+    : { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' });
+  function markCell(v, l) {
+    const val = v[l + '_views'], st = String(v[l + '_status'] || ''), c = el('span');
+    // a mark still to come shows its date, so the box reads "Day 7 · 3 Dec · due"
+    const due = val == null && st.startsWith('Due 2');
+    const note = val != null ? 'views' : due ? 'due' : st === 'Due now' ? 'due now' : st === 'Missed' ? 'missed'
+      : st === 'Added late' ? 'added late' : st.startsWith('Captured') ? 'no count' : '—';
+    c.append(el('i', null, LBL[l]), el('b', due ? 'p' : null, val != null ? big(val) : due ? dmy(v[l + '_due']) : '—'), el('em', null, note));
+    return c;
+  }
+  function recentTile(v, now) {
+    const t = upTime(v), b = el('button', 'vd-vc'); b.type = 'button'; b.dataset.v = v.video;
+    b.setAttribute('aria-label', 'Open ' + title(v) + ', ' + v.platform + ', uploaded ' + istStamp(t, !!v.published_at) + (v.views != null ? ', ' + full(v.views) + ' views now' : ''));
+    const th = el('span', 'vd-th'); paintThumb(th, v);
+    const pl = el('span', 'vd-pl'); pl.innerHTML = PLAY;
+    const bd = el('span', 'vd-badge'); const dot = el('i', 'vd-dot'); dot.style.background = PCOL[v.platform] || '#5F6480'; bd.append(dot, v.platform);
+    th.append(pl, bd, el('span', 'vd-id', v.video), el('span', 'vd-age', agoText(Math.max(0, now - t) / 36e5)));
+    const rs = el('span', 'vd-rs'), nowC = el('span');
+    nowC.append(el('i', null, 'Now'), el('b', null, v.views != null ? big(v.views) : '—'),
+      el('em', null, v.views != null ? (v.alltime_at ? dmy(v.alltime_at) : 'views') : (v.status === 'Not fetched' ? 'not fetched yet' : statusText(v, 'all').toLowerCase())));
+    rs.append(markCell(v, 'd2'), markCell(v, 'd7'), nowC);
+    b.append(th, el('span', 'vd-vt', title(v)), el('span', 'vd-rch', (v.account || v.channel || '—') + ' · ' + v.source), rs,
+      el('span', 'vd-gr n', 'Uploaded ' + istStamp(t, !!v.published_at)));
+    b.addEventListener('click', () => { S.sel = v.video; S.playing = true; drawDeep(); $('deep').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    return b;
+  }
+  function drawRecent() {
+    const now = Date.now(), from = now - S.recentDays * 864e5, wall = $('rc-wall'); wall.textContent = '';
+    document.querySelectorAll('#rc-seg button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.d === S.recentDays)));
+    const pool = ALL.filter(v => (S.plat === 'All' || v.platform === S.plat) && (S.src === 'All' || v.source === S.src));
+    // a post date more than a day ahead is a typing mistake in the sheet (see Sheet check), not a new upload
+    const future = pool.filter(v => { const t = upTime(v); return t != null && t > now + 864e5; }).length;
+    const list = pool.filter(v => { const t = upTime(v); return t != null && t >= from && t <= now + 864e5; }).sort((a, b) => upTime(b) - upTime(a));
+    list.slice(0, S.recentN).forEach(v => wall.appendChild(recentTile(v, now)));
+    if (!list.length) wall.appendChild(el('p', 'vd-note', 'No videos uploaded in the last ' + S.recentDays + ' days for this filter.'));
+    const d1 = list.filter(v => v.d2_views != null).length, total = list.reduce((n, v) => n + (v.views || 0), 0), wait = list.filter(v => v.views == null).length;
+    $('rc-note').textContent = list.length + ' videos uploaded in the last ' + S.recentDays + ' days · newest first · ' + d1 + ' have a Day 1 count · '
+      + big(total) + ' views so far' + (wait ? ' · ' + wait + ' still waiting for their first count' : '')
+      + (future ? ' · ' + future + ' with a future date in the sheet are left out' : '');
+    $('rc-more').hidden = S.recentN >= list.length;
+    $('rc-more').textContent = 'Show more videos (' + (list.length - Math.min(S.recentN, list.length)) + ' left)';
+  }
+  document.querySelectorAll('#rc-seg button').forEach(b => b.addEventListener('click', () => { S.recentDays = +b.dataset.d; S.recentN = 12; drawRecent(); }));
+  $('rc-more').addEventListener('click', () => { S.recentN += 12; drawRecent(); });
+
+  function drawDeep() {
+    const v = byId.get(S.sel); if (!v) return;
+    const pl = $('d-player'), e = embed(v);
+    pl.querySelectorAll('iframe').forEach(f => f.remove());
+    pl.classList.toggle('wide', !!(e && e.wide));
+    paintThumb(pl, v);
+    const bd = $('d-badge'); bd.textContent = ''; const dot = el('i', 'vd-dot'); dot.style.background = PCOL[v.platform] || '#5F6480'; bd.append(dot, v.platform);
+    $('d-id').textContent = v.video + ' · ' + v.source;
+    $('d-watch').href = v.url; $('d-watch').textContent = 'Watch on ' + host(v) + ' ↗';
+    $('d-open').href = v.url; $('d-open').textContent = 'Open original post on ' + host(v);
+    const note = $('d-pnote');
+    if (S.playing && e && EMBED) {
+      const f = el('iframe'); f.src = e.src; f.title = 'Video ' + v.video; f.loading = 'lazy';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      pl.appendChild(f); $('d-play').hidden = true; pl.querySelector('.vd-plink').hidden = true; pl.querySelector('.vd-ptag').hidden = true;
+      note.hidden = false; note.textContent = 'Not playing? Some posts block embedding. ';
+      const a = el('a', null, 'Watch on ' + host(v) + ' ↗'); a.href = v.url; a.target = '_blank'; a.rel = 'noopener'; note.appendChild(a);
+    } else {
+      $('d-play').hidden = !(EMBED && e); pl.querySelector('.vd-plink').hidden = false; pl.querySelector('.vd-ptag').hidden = false;
+      note.hidden = EMBED; note.textContent = EMBED ? '' : 'Videos play inline on the public dashboard. Here, the play button opens the post on ' + host(v) + '.';
+    }
+    $('d-title').textContent = title(v);
+    const chips = $('d-chips'); chips.textContent = '';
+    chips.append(el('span', 'vd-chip', (v.account || v.source)), el('span', 'vd-chip', 'Posted ' + dmy(v.published)));
+    const caps = L.filter(l => v[l + '_views'] != null);
+    if (v.all_views != null) chips.append(el('span', 'vd-chip o', big(v.all_views) + ' views all time'));
+    if (caps.length >= 2) chips.append(el('span', 'vd-chip g', (v[caps[caps.length - 1] + '_views'] / Math.max(1, v[caps[0] + '_views'])).toFixed(1) + '× from ' + LBL[caps[0]] + ' to ' + LBL[caps[caps.length - 1]]));
+    const rk = ranked().findIndex(x => x.video === v.video);
+    if (rk >= 0 && v[S.snap + '_views'] != null) chips.append(el('span', 'vd-chip o', '#' + (rk + 1) + ' of ' + filtered().length + ' at ' + LBL[S.snap]));
+    const bars = $('d-bars'); bars.textContent = '';
+    const mx = Math.max(1, ...L4.map(l => v[l + '_views'] || 0));
+    L4.forEach(l => {
+      const val = v[l + '_views'], d = el('div', 'vd-bar');
+      if (l === S.snap) d.append(el('span', 'on', '● Showing'));
+      d.append(el('span', 'bv' + (val == null ? ' n' : ''), val != null ? big(val) : statusText(v, l)));
+      const f = el('span', 'bf' + (val == null ? ' e' : ''));
+      f.style.height = (val != null ? Math.max(8, Math.round(val / mx * 110)) : 36) + 'px';
+      if (val != null) f.style.background = BLUES[l];
+      const age = v[l + '_age'], late = (v[l + '_status'] || '').startsWith('Captured late');
+      d.append(f, el('span', 'bl', LBL[l]), el('span', 'vd-small', l === 'all' ? (v.alltime_at ? 'As of ' + dmy(v.alltime_at) : '—') : val != null ? (late ? 'Captured late, day ' + age : 'Captured ' + dmy(v.published, OFF[l])) : 'Due ' + dmy(v.published, OFF[l])));
+      bars.appendChild(d);
+    });
+    const tb = $('d-rows'); tb.textContent = '';
+    const cell = (l, k) => { const x = v[l + '_' + k]; if (x != null) return el('td', l === 'all' ? 'win' : null, full(x)); const td = el('td'); td.append(el('span', 'na', v[l + '_views'] != null ? '—' : statusText(v, l))); return td; };
+    [['Views', 'views'], ['Likes', 'likes'], ['Comments', 'comments'], ['Shares', 'shares']].forEach(([lab, k]) => {
+      const tr = el('tr'); tr.append(el('td', null, lab), ...L4.map(l => cell(l, k))); tb.appendChild(tr);
+    });
+    const tr = el('tr'); tr.append(el('td', null, 'Engagement'), ...L4.map(l => {
+      const vw = v[l + '_views']; if (!vw) { const td = el('td'); td.append(el('span', 'na', '—')); return td; }
+      return el('td', null, pct(((v[l + '_likes'] || 0) + (v[l + '_comments'] || 0) + (v[l + '_shares'] || 0)) / vw));
+    })); tb.appendChild(tr);
+  }
+
+  // ---- source scorecard
+  function drawSources() {
+    const l = S.snap, sources = [...new Set(rows.map(v => v.source))], platforms = [...new Set(rows.map(v => v.platform))];
+    const head = $('src-matrix-head'), body = $('src-matrix'); head.textContent = ''; body.textContent = '';
+    const hr = el('tr'); hr.appendChild(el('th', null, 'Source'));
+    platforms.forEach(p => { const th = el('th'); const dot = el('i', 'vd-dot'); dot.style.background = PCOL[p] || '#5F6480'; th.append(dot, ' ' + p); hr.appendChild(th); });
+    head.appendChild(hr);
+    sources.forEach(source => {
+      const tr = el('tr'), all = rows.filter(v => v.source === source), src = el('td', 'src');
+      src.append(el('b', null, source), el('span', null, all.length + ' videos across ' + new Set(all.map(v => v.platform)).size + ' platforms')); tr.appendChild(src);
+      platforms.forEach(platform => {
+        const td = el('td'), g = all.filter(v => v.platform === platform); td.setAttribute('data-label', platform);
+        if (!g.length) { td.className = 'none'; const empty = el('span', 'vd-smc empty'); empty.append(el('span', 'l', 'No videos')); td.appendChild(empty); tr.appendChild(td); return; }
+        const got = g.filter(v => v[l + '_views'] != null), views = d3.sum(got, v => v[l + '_views'] || 0), avg = got.length ? views / got.length : null;
+        const actions = d3.sum(got, v => (v[l + '_likes'] || 0) + (v[l + '_comments'] || 0) + (v[l + '_shares'] || 0)), rate = views ? actions / views : null, coverage = got.length / g.length;
+        const b = el('button', 'vd-smc'); b.type = 'button'; b.setAttribute('aria-label', source + ', ' + platform + ': ' + got.length + ' of ' + g.length + ' responses, ' + full(views) + ' views at ' + LBL[l] + '. Filter dashboard.');
+        b.append(el('span', 'v', got.length ? big(views) : '—'), el('span', 'l', 'views at ' + LBL[l]));
+        const r1 = el('span', 'r'); r1.append(el('span', null, got.length + '/' + g.length + ' responses'), el('span', null, pct0(coverage))); b.appendChild(r1);
+        const cov = el('span', 'cov'), fill = el('i'); fill.style.width = (coverage * 100).toFixed(1) + '%'; fill.style.background = PCOL[platform] || '#5F6480'; cov.appendChild(fill); b.appendChild(cov);
+        const r2 = el('span', 'r'); r2.append(el('span', null, 'Avg ' + (avg == null ? '—' : big(avg))), el('span', null, 'Eng ' + pct(rate))); b.appendChild(r2);
+        b.addEventListener('click', () => { S.src = source; S.plat = platform; S.wallN = 12; drawAll(); $('wall-card').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+        td.appendChild(b); tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+
+    const d = srcData(), box = $('src-cards'); box.textContent = '';
+    if (d.status !== 'ok') return;
+    const data = d.data.slice().sort((a, b) => (b.avg ?? -1) - (a.avg ?? -1));
+    const bestOf = (k) => Math.max(...data.map(r => r[k] ?? -1));
+    data.forEach((r, i) => {
+      const c = el('div', 'vd-sc' + (i === 0 && r.avg != null ? ' best' : ''));
+      const h = el('h3'); h.append(r.source); if (i === 0 && r.avg != null) h.append(el('span', 'vd-chip o', 'Leads'));
+      c.appendChild(h);
+      const g = el('div', 'vd-sg');
+      const stat = (val, lab, k) => { const d2 = el('div'); const b = el('b', r[k] === bestOf(k) && r[k] != null ? 'w' : null, val); d2.append(b, el('span', null, lab)); g.appendChild(d2); };
+      stat(big(r.views), 'Total views', 'views'); stat(big(r.avg), 'Avg per video', 'avg'); stat(big(r.median), 'Median video', 'median');
+      stat(pct0(r.hit1k), 'Past 1K views', 'hit1k'); stat(pct(r.eng), 'Engagement rate', 'eng'); stat(r.with_views + ' / ' + r.videos, 'Videos with views', 'with_views');
+      c.appendChild(g);
+      const sh = el('div'); sh.append(el('span', 'vd-small', pct0(r.share) + ' of all views'));
+      const bar = el('div', 'vd-share'), fill = el('i'); fill.style.width = (r.share * 100).toFixed(1) + '%'; bar.appendChild(fill); sh.appendChild(bar); c.appendChild(sh);
+      const best = rows.filter(v => v.source === r.source && v.views != null).sort((a, b) => b.views - a.views)[0];
+      if (best) {
+        const bb = el('button', 'vd-ccard'); bb.type = 'button'; bb.setAttribute('aria-label', 'Play best video of ' + r.source);
+        const t = el('span', 'tb'); paintThumb(t, best); const m = el('span', 'vd-mini'); m.innerHTML = PLAYS; t.appendChild(m);
+        const tx = el('span'); tx.append(el('span', 'vd-small', 'Best video'), el('b', null, title(best)), el('span', 'vd-small', big(best.views) + ' views · ' + best.platform));
+        bb.append(t, tx); bb.addEventListener('click', () => watch(best.video, true)); c.appendChild(bb);
+      }
+      box.appendChild(c);
+    });
+  }
+
+  // ---- compare two videos
+  const findVid = (q) => { q = (q || '').trim().toLowerCase(); if (!q) return null; const id = q.match(/vid-\d{4}/); if (id) return byId.get(id[0].toUpperCase()) || null; return rows.filter(v => v.views != null).sort((a, b) => b.views - a.views).find(v => (v.account || '').toLowerCase().includes(q) || (v.title || '').toLowerCase().includes(q)) || null; };
+  ['cmp-a', 'cmp-b'].forEach(id => $(id).addEventListener('change', drawCompare));
+  function cmpCard(box, v) {
+    box.textContent = ''; if (!v) { box.appendChild(el('p', 'vd-note', 'Type a video ID or account name.')); return; }
+    const b = el('button', 'vd-ccard'); b.type = 'button'; b.setAttribute('aria-label', 'Play ' + v.video);
+    const t = el('span', 'tb'); paintThumb(t, v); const m = el('span', 'vd-mini'); m.innerHTML = PLAYS; t.appendChild(m);
+    const tx = el('span'); tx.append(el('span', 'vd-small', v.video + ' · ' + v.platform + ' · posted ' + dmy(v.published)), el('b', null, title(v)), el('span', 'vd-small', v.source));
+    b.append(t, tx); b.addEventListener('click', () => watch(v.video, true)); box.appendChild(b);
+  }
+  function drawCompare() {
+    const dl = $('cmp-list');
+    if (!dl.children.length) rows.filter(v => v.views != null).sort((a, b) => b.views - a.views).forEach(v => { const o = el('option'); o.value = v.video; o.label = v.video + ' · ' + (v.account || '') + ' · ' + big(v.views) + ' views'; dl.appendChild(o); });
+    const top = rows.filter(v => v.views != null).sort((a, b) => b.views - a.views);
+    const a = findVid($('cmp-a').value) || byId.get(S.cmpA) || top[0], b = findVid($('cmp-b').value) || byId.get(S.cmpB) || top.find(v => v !== a);
+    S.cmpA = a && a.video; S.cmpB = b && b.video;
+    if (!$('cmp-a').value && a) $('cmp-a').value = a.video; if (!$('cmp-b').value && b) $('cmp-b').value = b.video;
+    cmpCard($('cmp-a-card'), a); cmpCard($('cmp-b-card'), b);
+    const box = $('cmp-bars'); box.textContent = ''; const ver = $('cmp-verdict');
+    if (!a || !b) { ver.hidden = true; return; }
+    const metrics = [['Latest views', 'views'], ['Day 1 views', 'd2_views'], ['Day 7 views', 'd7_views'], ['Day 30 views', 'd30_views'], ['Likes', 'likes'], ['Comments', 'comments'], ['Shares', 'shares'], ['Engagement rate', 'eng']];
+    metrics.forEach(([lab, k]) => {
+      const va = k === 'eng' ? eng(a) : a[k], vb = k === 'eng' ? eng(b) : b[k];
+      if (va == null && vb == null) return;
+      const mx = Math.max(va || 0, vb || 0) || 1, fmtv = (x) => x == null ? '—' : k === 'eng' ? pct(x) : full(x);
+      const r = el('div', 'vd-cb'), lb = el('div', 'lb'); lb.append(el('span', null, fmtv(va)), el('b', null, lab), el('span', null, fmtv(vb))); r.appendChild(lb);
+      const pair = el('div', 'pair');
+      [[va, 'a', '#FF6A3D'], [vb, 'b', '#6E74F0']].forEach(([x, s, c]) => { const sd = el('div', 'side ' + s), f = el('i'); f.style.width = ((x || 0) / mx * 100).toFixed(1) + '%'; f.style.background = c; f.style.opacity = x != null && x >= ((s === 'a' ? vb : va) || 0) ? '1' : '.45'; sd.append(f); pair.appendChild(sd); });
+      r.appendChild(pair); box.appendChild(r);
+    });
+    ver.hidden = false;
+    if (a.views != null && b.views != null) { const hi = a.views >= b.views ? a : b, lo = hi === a ? b : a; ver.textContent = hi.video + ' has ' + (hi.views / Math.max(1, lo.views)).toFixed(1) + '× the views of ' + lo.video + (eng(lo) > eng(hi) ? ', but ' + lo.video + ' gets more engagement per view (' + pct(eng(lo)) + ' vs ' + pct(eng(hi)) + ').' : ' and also wins on engagement per view.'); }
+    else ver.textContent = 'One of these videos has no view count yet.';
+  }
+
+  // ---- shared tooltip
+  function tip(card, ev, lines) {
+    let t = card.querySelector('.vd-tip'); if (!t) { t = el('div', 'vd-tip'); card.appendChild(t); }
+    t.textContent = ''; lines.forEach((s, i) => t.appendChild(el('div', i ? null : 'k', s))); t.hidden = false;
+    const r = card.getBoundingClientRect(); let x = ev.clientX - r.left + 12; if (x + t.offsetWidth > r.width - 8) x = ev.clientX - r.left - t.offsetWidth - 12;
+    t.style.left = Math.max(8, x) + 'px'; t.style.top = (ev.clientY - r.top + 12) + 'px';
+  }
+  const untip = (card) => { const t = card.querySelector('.vd-tip'); if (t) t.hidden = true; };
+
+  // ---- all-videos table
+  const NUM = new Set(['views', 'likes', 'comments', 'shares', ...L.flatMap(l => ['views', 'likes', 'comments', 'shares'].map(k => l + '_' + k))]);
+  document.querySelectorAll('#all-videos th button').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.k; if (k === S.sortKey) S.sortDir = -S.sortDir; else { S.sortKey = k; S.sortDir = NUM.has(k) ? -1 : 1; } drawTable();
+  }));
+  ['f-search', 'f-status'].forEach(id => $(id).addEventListener('input', drawTable));
+  let statusFilled = false;
+  function drawTable() {
+    const tb = $('tb-all'); tb.textContent = '';
+    if (!statusFilled && rows.length) { [...new Set(rows.map(r => r.status))].sort().forEach(s => { const o = el('option', null, s); o.value = s; $('f-status').appendChild(o); }); statusFilled = true; }
+    const qq = $('f-search').value.trim().toLowerCase(), fst = $('f-status').value, key = S.sortKey || (S.snap === 'all' ? 'views' : S.snap + '_views');
+    const list = filtered().filter(r => (!fst || r.status === fst) && (!qq || [r.video, r.account, r.url, r.title].join(' ').toLowerCase().includes(qq)))
+      .sort((a, b) => { const A = a[key], B = b[key]; if (A == null && B == null) return 0; if (A == null) return 1; if (B == null) return -1; return (NUM.has(key) ? A - B : String(A).localeCompare(String(B))) * (S.sortKey ? S.sortDir : -1); });
+    $('count-shown').textContent = list.length.toLocaleString('en-IN') + ' of ' + rows.length.toLocaleString('en-IN');
+    const link = (r, text) => { const a = el('a', null, text); a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; return a; };
+    const frag = document.createDocumentFragment();
+    list.forEach(r => {
+      const tr = el('tr');
+      const td = (cls, child) => { const t = el('td', cls); if (child instanceof Node) t.appendChild(child); else if (child != null) t.textContent = child; tr.appendChild(t); return t; };
+      const first = td('stk'); const pb = el('button', 'pbtn'); pb.type = 'button'; pb.innerHTML = PLAYS; pb.setAttribute('aria-label', 'Play ' + r.video); pb.addEventListener('click', () => watch(r.video, true)); first.append(pb, link(r, r.video));
+      td(null, r.account ? link(r, r.account) : ''); td(null, r.platform); td(null, r.source); td(null, r.published ? dmy(r.published) : '');
+      L.forEach(l => {
+        const g = l === 'd2' ? 'g2' : l === 'd7' ? 'g7' : 'g30', vw = r[l + '_views'];
+        const c = td('num ms ' + g);
+        if (vw != null) { c.appendChild(link(r, full(vw))); if ((r[l + '_status'] || '').startsWith('Captured late')) { const s = el('span', 'late', 'd' + r[l + '_age']); s.title = 'Captured late, on day ' + r[l + '_age']; c.appendChild(s); } }
+        else c.appendChild(el('span', 'st', statusText(r, l)));
+        ['likes', 'comments', 'shares'].forEach(k => { const x = r[l + '_' + k]; td('num ' + g, x != null ? link(r, full(x)) : ''); });
+      });
+      ['views', 'likes', 'comments', 'shares'].forEach((k, i) => td('num gall' + (i ? '' : ' ms'), r[k] != null ? link(r, full(r[k])) : (i ? '' : el('span', 'st', statusText(r, 'all')))));
+      td('gall vd-small', r.alltime_at ? dmy(r.alltime_at) : '');
+      const p = el('span', 'vd-pill ' + (r.status === 'OK' ? 'ok' : r.status === 'Fetch failed' ? 'b' : 'w'), r.status); td(null, p);
+      frag.appendChild(tr);
+    });
+    tb.appendChild(frag);
+  }
+
+  function drawFix() {
+    const d = dash.data('status'), box = $('fix'); box.textContent = '';
+    if (d.status !== 'ok') return;
+    if (!d.data.length) { box.appendChild(el('p', 'vd-empty', 'Nothing to fix.')); return; }
+    d.data.forEach(r => { const row = el('div'); row.append(el('span', 'vd-pill ' + (r.status === 'Fetch failed' ? 'b' : 'w'), r.status), el('b', null, String(r.videos)), el('span', 'vd-note', r.next_step)); box.appendChild(row); });
+    // every link that does not work or has no view count, with the sheet row to fix it in
+    const list = rows.filter(v => v.status === 'Fetch failed' || v.status === 'No view count')
+      .sort((a, b) => (a.status === b.status ? 0 : a.status === 'Fetch failed' ? -1 : 1) || String(a.sheet_row).localeCompare(String(b.sheet_row), undefined, { numeric: true }));
+    const tw = $('fix-list'); tw.textContent = '';
+    if (!list.length) return;
+    const t = el('table', 'vd-ct'), hr = el('tr');
+    ['Video', 'Problem', 'Sheet row', 'Account', 'Link', 'Tries', 'Last error'].forEach(x => hr.appendChild(el('th', null, x)));
+    const th = el('thead'); th.appendChild(hr); t.appendChild(th);
+    const tb = el('tbody');
+    list.slice(0, S.fixAll ? list.length : 10).forEach(v => {
+      const tr = el('tr'), a = el('a', null, v.sheet_link || v.url); a.href = v.sheet_link || v.url; a.target = '_blank'; a.rel = 'noopener';
+      const lk = el('td'); lk.appendChild(a); lk.style.maxWidth = '320px'; lk.style.overflow = 'hidden'; lk.style.textOverflow = 'ellipsis';
+      tr.append(el('td', null, v.video), el('td', null, v.status === 'Fetch failed' ? 'Link not working' : 'No view count'), el('td', null, v.sheet_row || ''),
+        el('td', null, v.account || v.source), lk, el('td', null, v.tries == null ? '' : String(v.tries)), el('td', 'na', v.last_error || ''));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); tw.appendChild(t);
+    if (list.length > 10) {
+      const more = el('button', 'vd-more', S.fixAll ? 'Show first 10' : 'Show all ' + list.length + ' links'); more.type = 'button'; more.style.marginTop = '12px';
+      more.addEventListener('click', () => { S.fixAll = !S.fixAll; drawFix(); });
+      const wrap = el('div'); wrap.style.textAlign = 'center'; wrap.appendChild(more); tw.appendChild(wrap);
+    }
+  }
+
+
+  // ---- cost per view (videos carry a `cost` in rupees when the PR Video Costs sheet has amounts)
+  function drawCost() {
+    const sec = $('cost'), body = $('cost-body');
+    const hasField = rows.some(v => 'cost' in v);
+    sec.hidden = !hasField; if (!hasField) return;
+    body.textContent = '';
+    const l = S.snap, f = (k) => l === 'all' ? k : l + '_' + k, vk = f('views');
+    const w = filtered(), paid = w.filter(v => v.cost > 0);
+    $('cost-sub').textContent = 'Rate per video = the month\'s amount ÷ videos promised, so it stays fair while more videos are still coming. Views use '
+      + (l === 'all' ? 'all-time' : LBL[l]) + ' counts.';
+    if (!paid.length) {
+      body.appendChild(el('p', 'vd-empty', 'No amounts yet. Fill in the Amount column of the PR Video Costs sheet; cost per view shows here after the next refresh.'));
+      return;
+    }
+    const rs = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+    const per1k = (spend, views) => views > 0 ? spend / views * 1000 : null;
+    const r1k = (x) => x == null ? '—' : '₹' + (x < 10 ? x.toFixed(2) : x < 100 ? x.toFixed(1) : Math.round(x).toLocaleString('en-IN'));
+    // one group per payee (or source): videos posted, contract terms per month, spend so far, views and engagement
+    const group = (key) => {
+      const m = new Map();
+      paid.forEach(v => {
+        const k = key(v);
+        if (!m.has(k)) m.set(k, { name: k, source: v.source, n: 0, spend: 0, counted: 0, cspend: 0, views: 0, eng: 0, months: new Map() });
+        const g = m.get(k); g.n++; g.spend += v.cost;
+        const mo = (v.published || '').slice(0, 7);
+        if (v.committed) g.months.set(mo, { promised: v.promised || 0, committed: v.committed });
+        if (v[vk] != null) { g.counted++; g.cspend += v.cost; g.views += v[vk]; g.eng += (v[f('likes')] || 0) + (v[f('comments')] || 0) + (v[f('shares')] || 0); }
+      });
+      return [...m.values()].map(g => {
+        const terms = [...g.months.values()];
+        const promised = terms.reduce((a, t) => a + t.promised, 0);
+        const committed = terms.length ? terms.reduce((a, t) => a + t.committed, 0) : g.spend;
+        const avgViews = g.counted ? g.views / g.counted : null;
+        return Object.assign(g, {
+          promised, committed, rate: g.spend / g.n, avgViews, cpk: per1k(g.cspend, g.views),
+          er: g.views ? g.eng / g.views : null, left: Math.max(0, promised - g.n),
+          projected: avgViews == null ? null : avgViews * Math.max(promised, g.n)
+        });
+      });
+    };
+    const all = group(v => v.payee || v.account || v.source).sort((a, b) => (a.cpk ?? 1e12) - (b.cpk ?? 1e12));
+    const spend = all.reduce((a, g) => a + g.spend, 0), committed = all.reduce((a, g) => a + g.committed, 0);
+    const posted = all.reduce((a, g) => a + g.n, 0), counted = all.reduce((a, g) => a + g.counted, 0);
+    const views = all.reduce((a, g) => a + g.views, 0), cspend = all.reduce((a, g) => a + g.cspend, 0);
+    const prom = all.filter(g => g.promised), pr = prom.reduce((a, g) => a + g.promised, 0), dl = prom.reduce((a, g) => a + Math.min(g.n, g.promised), 0);
+    const left = all.reduce((a, g) => a + g.left, 0);
+    const ranked = all.filter(g => g.cpk != null);
+
+    const top = el('div', 'vd-cost-top');
+    const stat = (cls, lab, val, sub) => { const d = el('div', 'vd-cst ' + cls); d.append(el('span', 'l', lab), el('span', 'v', val), el('span', 's', sub)); top.appendChild(d); };
+    stat('hi', 'Committed', rs(committed), rs(spend) + ' covered by ' + posted + ' videos so far' + (left ? ' · ' + rs(committed - spend) + ' for ' + left + ' still to come' : ''));
+    stat('', 'Rate per video', rs(spend / posted), 'amount ÷ videos promised, averaged over ' + posted + ' paid videos');
+    stat('', 'Views per video', counted ? big(views / counted) : '—', counted + ' paid videos with a count' + (counted < posted ? ' · ' + (posted - counted) + ' not counted yet' : ''));
+    stat('', '₹ per 1,000 views', r1k(per1k(cspend, views)), rs(cspend) + ' for ' + big(views) + ' views');
+    if (pr) stat('', 'Delivered vs promised', pct0(dl / pr), dl.toLocaleString('en-IN') + ' of ' + pr.toLocaleString('en-IN') + ' promised videos posted (this month so far)');
+    if (ranked.length) stat('best', 'Best value', ranked[0].name, r1k(ranked[0].cpk) + ' per 1,000 views · ' + big(ranked[0].avgViews) + ' views per video');
+    body.appendChild(top);
+
+    const srcs = group(v => v.source).sort((a, b) => (a.cpk ?? 1e12) - (b.cpk ?? 1e12));
+    const h = el('h3', 'vd-h3', '₹ per 1,000 views by source'); h.style.marginTop = '18px'; body.appendChild(h);
+    const box = el('div', 'vd-csrc'); box.style.marginTop = '10px';
+    const mx = Math.max(...srcs.map(g => g.cpk || 0)) || 1;
+    srcs.forEach((g, i) => {
+      const r = el('div', 'r'), t = el('span', 't'), fl = el('i');
+      fl.style.width = ((g.cpk || 0) / mx * 100).toFixed(1) + '%'; fl.style.background = i === 0 ? 'var(--acc)' : 'var(--b2)'; t.appendChild(fl);
+      const n = el('span', 'n'); n.append(el('strong', null, r1k(g.cpk)), ' · ' + rs(g.rate) + ' per video · ' + (g.avgViews == null ? '—' : big(g.avgViews)) + ' views per video');
+      r.append(el('b', null, g.name), t, n); box.appendChild(r);
+    });
+    body.appendChild(box);
+
+    const h2 = el('h3', 'vd-h3', 'By account, cheapest views first'); h2.style.marginTop = '18px'; body.appendChild(h2);
+    const tw = el('div', 'vd-ctw'), t = el('table', 'vd-ct'); tw.style.marginTop = '8px';
+    const heads = [['Paid to', ''], ['Source', ''], ['Posted / promised', 'Videos posted so far and videos promised for the month'],
+      ['Rate / video', 'Month\'s amount ÷ videos promised'], ['Spent so far', 'Rate × videos posted, out of the month\'s amount'],
+      ['Views / video', 'Average views of the posted videos'], ['₹ / 1,000 views', 'Spent so far ÷ views × 1,000'],
+      ['Eng. rate', 'Likes, comments and shares ÷ views'], ['Views at full delivery', 'Views per video × videos promised']];
+    const hr = el('tr'); heads.forEach(([x, tip]) => { const th = el('th', null, x); if (tip) th.title = tip; hr.appendChild(th); });
+    const th = el('thead'); th.appendChild(hr); t.appendChild(th);
+    const tb = el('tbody');
+    const delivered = (g) => {
+      const td = el('td');
+      if (!g.promised) { td.textContent = String(g.n); return td; }
+      const b = el('b', null, String(g.n)); td.append(b, ' / ' + g.promised);
+      if (g.n < g.promised * 0.5) b.style.color = 'var(--accd)';
+      return td;
+    };
+    (S.costAll ? all : all.slice(0, 10)).forEach((g, i) => {
+      const tr = el('tr', i === 0 && g.cpk != null ? 'top1' : '');
+      const spent = el('td', null, rs(g.spend)); if (g.committed > g.spend + 1) spent.append(el('span', 'na', ' / ' + rs(g.committed)));
+      const c = el('td'); c.appendChild(el('b', g.cpk == null ? 'na' : null, g.cpk == null ? 'no counts yet' : r1k(g.cpk)));
+      tr.append(el('td', null, g.name), el('td', null, g.source), delivered(g), el('td', null, rs(g.rate)), spent,
+        el('td', null, g.avgViews == null ? '—' : full(g.avgViews)), c, el('td', null, pct(g.er)),
+        el('td', null, g.projected == null ? '—' : big(g.projected)));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); tw.appendChild(t); body.appendChild(tw);
+    if (all.length > 10) {
+      const b = el('button', 'vd-more', S.costAll ? 'Show top 10' : 'Show all ' + all.length + ' accounts'); b.type = 'button'; b.style.marginTop = '12px';
+      b.addEventListener('click', () => { S.costAll = !S.costAll; drawCost(); }); const wrap = el('div'); wrap.style.textAlign = 'center'; wrap.appendChild(b); body.appendChild(wrap);
+    }
+  }
+
+  // ---- Sources > channels > videos: pages opened from the source boxes (the address keeps the page, so the
+  // browser's back button and shared links work)
+  const chanOf = (v) => v.channel || v.account || 'Unknown';
+  const median = (a) => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
+  const inr = (n) => n == null ? '—' : '₹' + Math.round(n).toLocaleString('en-IN');
+  const inr1 = (n) => n == null ? '—' : '₹' + (n >= 100 ? Math.round(n).toLocaleString('en-IN') : n.toFixed(n >= 10 ? 1 : 2));
+  const sum = (a, f) => a.reduce((t, x) => t + (f(x) || 0), 0);
+  const groupBy = (a, f) => { const m = new Map(); a.forEach(x => { const k = f(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); }); return m; };
+  function stats(list) {
+    if (window.PV) return PV.stats(list);
+    const got = list.filter(v => v.views != null), views = sum(got, v => v.views);
+    const acts = sum(got, v => (v.likes || 0) + (v.comments || 0) + (v.shares || 0));
+    const paid = list.filter(v => v.cost != null), spent = paid.length ? sum(paid, v => v.cost) : null;
+    const pv = paid.filter(v => v.views != null), pViews = sum(pv, v => v.views), pCost = sum(pv, v => v.cost);
+    // a monthly contract: its amount and videos promised, counted once per month (each video of the month carries them)
+    const months = new Map();
+    list.forEach(v => { if (v.committed != null) { const k = (v.published || '').slice(0, 7) + '|' + v.payee; if (!months.has(k)) months.set(k, { c: v.committed, p: v.promised || 0 }); } });
+    const ms = [...months.values()];
+    const best = got.slice().sort((a, b) => b.views - a.views)[0] || null;
+    return { n: list.length, got: got.length, views, avg: got.length ? views / got.length : null, med: median(got.map(v => v.views)),
+      eng: views ? acts / views : null, hit1k: got.length ? got.filter(v => v.views >= 1000).length / got.length : null,
+      spent, rate: paid.length ? spent / paid.length : null, cpk: pViews ? pCost / pViews * 1000 : null,
+      committed: ms.length ? sum(ms, x => x.c) : null, promised: ms.length ? sum(ms, x => x.p) : null, perVideo: paid.length > 0 && !ms.length,
+      best, pages: [...new Set(list.map(v => v.page).filter(Boolean))], plats: [...new Set(list.map(v => v.platform))],
+      last: list.map(v => v.published).filter(Boolean).sort().pop() };
+  }
+  function kv(box, items, wide) {
+    const g = el('div', 'vd-kv' + (wide ? ' wide' : ''));
+    items.forEach(([val, lab]) => { const d = el('div'); d.append(el('b', null, val), el('span', null, lab)); g.appendChild(d); });
+    box.appendChild(g); return g;
+  }
+  const avatar = (v, cls) => { const a = el('span', cls || 'vd-av'); a.setAttribute('aria-hidden', 'true'); if (v) paintThumb(a, v); return a; };
+  const pageLabel = (u) => { try { const x = new URL(u); return ({ 'facebook.com': 'Facebook', 'instagram.com': 'Instagram', 'youtube.com': 'YouTube' }[x.hostname.replace(/^(www|web|m)\./, '')] || x.hostname) + ' profile'; } catch (e) { return 'Profile'; } };
+  function pageLinks(pages) {
+    const d = el('div', 'vd-pf'), seen = new Set();
+    pages.forEach(u => { const k = u.replace(/^https?:\/\/(www|web|m)\./, '').replace(/\/$/, '').toLowerCase(); if (seen.has(k) || seen.size >= 4) return; seen.add(k);
+      const a = el('a', null, pageLabel(u) + ' ↗'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.title = u; d.appendChild(a); });
+    return d;
+  }
+  const href = (...parts) => '#/' + parts.map(encodeURIComponent).join('/');
+  const sourcesList = () => [...new Set(['Inhouse ai videos', 'Sanjay Agency', 'Internal PR', 'Community', ...rows.map(v => v.source)])].filter(x => x === 'Community' || rows.some(v => v.source === x));
+  function costLine(st) {
+    if (st.perVideo) return inr(st.rate) + ' per video · ' + inr(st.spent) + ' spent so far';
+    if (st.committed != null) return inr(st.committed) + ' a month' + (st.promised ? ' for ' + st.promised + ' videos' : '') + ' · ' + inr(st.rate) + ' per video · ' + inr(st.spent) + ' so far';
+    return 'No amount in the PR Video Costs sheet yet';
+  }
+  function sourceBox(src) {
+    const list = rows.filter(v => v.source === src), st = stats(list), chans = groupBy(list, chanOf).size;
+    const a = el('a', 'vd-sbox'); a.href = href('source', src);
+    const h = el('h3'); h.append(src, el('span', 'go', 'See channels →')); a.appendChild(h);
+    if (src === 'Community') { const c = dash.data('community'); a.appendChild(el('p', 'vd-note', c.status === 'ok' ? (c.data[0].members || []).length + ' members from ' + c.data[0].sheet_count + ' sheets' : 'Member directory')); }
+    a.appendChild(el('span', 'vd-note', chans + ' channels · ' + st.n + ' videos · ' + st.got + ' with views'));
+    kv(a, [[big(st.views), 'Total views'], [big(st.avg), 'Avg per video'], [st.cpk != null ? inr1(st.cpk) : '—', '₹ per 1,000 views']]);
+    return a;
+  }
+  function drawSrcBoxes() { const box = $('src-boxes'); box.textContent = ''; sourcesList().forEach(x => box.appendChild(sourceBox(x))); }
+  function crumb(parts) {
+    const c = el('nav', 'vd-crumb'); c.setAttribute('aria-label', 'Breadcrumb');
+    const home = el('a', null, '← Dashboard'); home.href = '#overview'; c.appendChild(home);
+    parts.forEach(([t, h]) => { c.append(el('span', null, '›')); if (h) { const a = el('a', null, t); a.href = h; c.appendChild(a); } else c.append(el('b', null, t)); });
+    return c;
+  }
+  function pageSources(box) {
+    box.appendChild(crumb([['Sources']]));
+    const card = el('section', 'vd-card');
+    card.append(el('h1', 'vd-btitle', 'Sources'), el('p', 'vd-note', 'Open a source to see its channels, and a channel to watch its videos.'));
+    const g = el('div', 'vd-sbx'); sourcesList().forEach(x => g.appendChild(sourceBox(x))); card.appendChild(g); box.appendChild(card);
+  }
+  function communityDirectory(box) {
+    const card = el('section', 'vd-card'), state = dash.data('community');
+    card.appendChild(el('h1', 'vd-btitle', 'Community members'));
+    if (state.status !== 'ok') {
+      card.appendChild(el('p', 'vd-note', state.status === 'loading' ? 'Loading members...' : 'Member directory could not be loaded. Refresh to try again.'));
+      box.appendChild(card); return;
+    }
+    const data = state.data[0], members = data.members || [];
+    card.appendChild(el('p', 'vd-note', members.length + ' members ? ' + data.entries + ' sheet entries ? ' + data.sheet_count + ' sheets. Members appear here even when they have no video links.'));
+    card.appendChild(el('p', 'vd-note', 'Profiles are listed below. Only supplied post and reel links count towards video analytics.'));
+    const search = el('input', 'vd-sel'); search.type = 'search'; search.placeholder = 'Search members'; search.setAttribute('aria-label', 'Search Community members'); card.appendChild(search);
+    const wrap = el('div', 'vd-sm-wrap'), table = el('table', 'vd-sm'), head = el('thead'), hr = el('tr');
+    ['Member', 'Status', 'Social links', 'To check'].forEach(t => hr.appendChild(el('th', null, t)));
+    head.appendChild(hr); table.appendChild(head); const body = el('tbody'); table.appendChild(body); wrap.appendChild(table); card.appendChild(wrap);
+    function render() {
+      body.textContent = ''; const q = search.value.trim().toLowerCase();
+      const selected = members.filter(m => [m.name, ...(m.aliases || [])].join(' ').toLowerCase().includes(q));
+      selected.forEach(m => {
+        const tr = el('tr'), name = el('td', null, m.name);
+        if ((m.aliases || []).length) name.appendChild(el('p', 'vd-note', 'Also listed as: ' + m.aliases.join(', ')));
+        tr.append(name, el('td', null, m.status)); const links = el('td');
+        (m.links || []).forEach(l => { const url = PV.url(l.url); if (!url) return; const a = el('a', null, l.platform + ' ' + l.kind + ' ?'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; const line = el('div'); line.appendChild(a); links.appendChild(line); });
+        if (!links.childElementCount) links.textContent = 'No valid social link supplied';
+        tr.append(links, el('td', 'vd-note', (m.issues || []).join('; ') || '?')); body.appendChild(tr);
+      });
+      if (!selected.length) { const tr = el('tr'), td = el('td', 'vd-note', 'No matching members'); td.colSpan = 4; tr.appendChild(td); body.appendChild(tr); }
+    }
+    search.addEventListener('input', render); render(); box.appendChild(card);
+  }
+  function pageSource(box, src) {
+    const list = rows.filter(v => v.source === src);
+    box.appendChild(crumb([['Sources', '#/sources'], [src]]));
+    if (src === 'Community') communityDirectory(box);
+    if (!list.length) { box.appendChild(el('p', 'vd-empty', 'No videos for this source in the selected month.')); return; }
+    const st = stats(list), groups = groupBy(list, chanOf), head = el('section', 'vd-card');
+    head.append(el('h1', 'vd-btitle', src), el('p', 'vd-note', groups.size + ' channels · ' + st.n + ' videos sent · ' + st.got + ' with views · latest post ' + dmy(st.last)));
+    kv(head, [[big(st.views), 'Total views'], [big(st.avg), 'Avg per video'], [big(st.med), 'Median video'], [pct(st.eng), 'Engagement rate'],
+      [pct0(st.hit1k), 'Past 1K views'], [st.spent != null ? inr(st.spent) : '—', 'Spent so far'], [st.cpk != null ? inr1(st.cpk) : '—', '₹ per 1,000 views']], true);
+    box.appendChild(head);
+    const card = el('section', 'vd-card'), top = el('div', 'vd-ch');
+    top.append(el('h2', 'vd-h2', 'Channels'));
+    const sel = el('select', 'vd-sel'); sel.setAttribute('aria-label', 'Sort channels');
+    [['views', 'Most views'], ['cpk', 'Cheapest views'], ['avg', 'Best average'], ['n', 'Most videos'], ['name', 'Name']].forEach(([k, t]) => { const o = el('option', null, t); o.value = k; o.selected = k === (S.chSort || 'views'); sel.appendChild(o); });
+    sel.addEventListener('change', () => { S.chSort = sel.value; route(); });
+    top.appendChild(sel); card.appendChild(top);
+    const k = S.chSort || 'views';
+    const items = [...groups].map(([name, vs]) => ({ name, vs, st: stats(vs) }))
+      .sort((a, b) => k === 'name' ? a.name.localeCompare(b.name) : k === 'cpk' ? (a.st.cpk ?? 1e12) - (b.st.cpk ?? 1e12) : (b.st[k] ?? -1) - (a.st[k] ?? -1));
+    const g = el('div', 'vd-chg');
+    items.forEach(({ name, vs, st: c }) => {
+      const art = el('article', 'vd-chc'), a = el('a', 'vd-chl'); a.href = href('channel', src, name);
+      const hh = el('div', 'vd-chh'), t = el('div', 'tx');
+      t.append(el('b', null, name), el('span', 'vd-small', c.plats.join(' · ') + ' · ' + c.n + (c.promised ? ' of ' + c.promised + ' promised' : ' videos')));
+      hh.append(avatar(c.best || vs[0]), t); a.appendChild(hh);
+      kv(a, [[big(c.views), 'Total views'], [big(c.avg), 'Avg / video'], [pct(c.eng), 'Engagement'],
+        [c.got + ' / ' + c.n, 'With views'], [c.rate != null ? inr(c.rate) : '—', 'Rate / video'], [c.cpk != null ? inr1(c.cpk) : '—', '₹ / 1K views']]);
+      a.appendChild(el('span', 'vd-cline', costLine(c)));
+      art.appendChild(a);
+      const foot = el('div', 'vd-chf'), go = el('a', 'go', 'Videos →'); go.href = a.href;
+      foot.append(c.pages.length ? pageLinks(c.pages) : el('span', 'vd-small', 'No profile link yet'), go);
+      art.appendChild(foot); g.appendChild(art);
+    });
+    card.appendChild(g); box.appendChild(card);
+  }
+  function pageChannel(box, src, name) {
+    const list = rows.filter(v => v.source === src && chanOf(v) === name);
+    box.appendChild(crumb([['Sources', '#/sources'], [src, href('source', src)], [name]]));
+    if (!list.length) { box.appendChild(el('p', 'vd-empty', 'No videos for this channel.')); return; }
+    const st = stats(list), head = el('section', 'vd-card'), hh = el('div', 'vd-chh'), t = el('div', 'tx');
+    t.append(el('h1', 'vd-btitle', name), el('span', 'vd-note', src + ' · ' + st.plats.join(' · ') + ' · ' + st.n + ' videos sent · latest post ' + dmy(st.last)));
+    hh.append(avatar(st.best || list[0], 'vd-av lg'), t); head.appendChild(hh);
+    if (st.pages.length) head.appendChild(pageLinks(st.pages));
+    kv(head, [[big(st.views), 'Total views'], [big(st.avg), 'Avg per video'], [big(st.med), 'Median video'], [pct(st.eng), 'Engagement rate'],
+      [pct0(st.hit1k), 'Past 1K views'], [st.got + ' / ' + st.n, 'Videos with views']], true);
+    const cb = el('div', 'vd-cbox'); cb.appendChild(el('h3', 'vd-h3', 'Costing'));
+    if (st.perVideo) kv(cb, [[inr(st.rate), 'Per video'], [inr(st.spent), 'Spent so far (' + st.n + ' videos)'], [st.cpk != null ? inr1(st.cpk) : '—', '₹ per 1,000 views']], true);
+    else if (st.committed != null) kv(cb, [[inr(st.committed), 'Monthly amount'], [st.promised ? String(st.promised) : '—', 'Videos promised'], [st.n + (st.promised ? ' / ' + st.promised : ''), 'Posted so far'],
+      [inr(st.rate), 'Rate per video'], [inr(st.spent), 'Spent so far'], [st.cpk != null ? inr1(st.cpk) : '—', '₹ per 1,000 views']], true);
+    else cb.appendChild(el('p', 'vd-note', 'No amount in the PR Video Costs sheet yet. Add it there and the costing shows here after the next refresh.'));
+    head.appendChild(cb);
+    const cq = cmBox(list); if (cq) head.appendChild(cq);
+    box.appendChild(head);
+    const row = el('div', 'vd-row'), card = el('section', 'vd-card vd-w3'), top = el('div', 'vd-ch');
+    top.append(el('h2', 'vd-h2', 'Videos'), el('span', 'vd-note', st.n + ' videos · sorted by all-time views · click one to ' + (EMBED ? 'play it' : 'open its breakdown')));
+    card.appendChild(top);
+    const sorted = list.slice().sort((a, b) => (b.views ?? -1) - (a.views ?? -1) || String(b.published).localeCompare(String(a.published)));
+    if (!sorted.some(v => v.video === S.sel)) { S.sel = sorted[0].video; S.playing = false; }
+    const wall = el('div', 'vd-wall');
+    sorted.forEach((v, i) => wall.appendChild(tile(v, 'all', i, v.video === S.sel, () => {
+      S.sel = v.video; S.playing = true;
+      wall.querySelectorAll('.vd-vc').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v.video)));
+      drawDeep(); if (window.innerWidth < 1000) $('deep').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    })));
+    card.appendChild(wall); row.append(card, $('deep')); box.appendChild(row);
+    drawDeep();
+  }
+  let deepHome = null;
+  let recentHome = null;
+  function route() {
+    const raw = location.hash.slice(1), parts = raw.split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
+    const box = $('browse'), deep = $('deep');
+    deepHome = deepHome || deep.parentElement;
+    const kids = [...box.parentElement.children].filter(n => n !== box && !n.classList.contains('vd-topbar'));
+    const page = parts[0] === '' && ['sources', 'source', 'channel', 'recent'].includes(parts[1]) ? parts[1] : null;
+    const recent = $('recent'); recentHome = recentHome || recent.parentElement;
+    const here = page === 'recent' ? '#/recent' : page ? '#/sources' : '#' + (raw || 'overview');
+    document.querySelectorAll('.vd-links a').forEach(a => { if (a.getAttribute('href') === here) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (page !== 'recent' && recent.parentElement !== recentHome) { recent.hidden = true; recentHome.insertBefore(recent, recentHome.querySelector('.vd-source-main')); }
+    if (!page || !rows.length) {
+      const back = deep.parentElement !== deepHome;
+      if (back) deepHome.appendChild(deep);
+      box.hidden = true; box.textContent = ''; kids.forEach(n => n.classList.remove('vd-off'));
+      if (back) { drawWall(); drawDeep(); }
+      const target = raw && !raw.startsWith('/') && document.getElementById(raw);
+      if (target) target.scrollIntoView({ block: 'start' });
+      return;
+    }
+    if (deep.parentElement !== deepHome) deepHome.appendChild(deep);
+    kids.forEach(n => n.classList.add('vd-off'));
+    box.textContent = ''; box.hidden = false;
+    if (page === 'recent') { const row = el('div', 'vd-row'); recent.hidden = false; recent.classList.remove('vd-off'); row.append(recent, deep); box.appendChild(row); drawRecent(); drawDeep(); }
+    else if (page === 'sources') pageSources(box);
+    else if (page === 'source') pageSource(box, parts[2] || '');
+    else pageChannel(box, parts[2] || '', parts.slice(3).join('/'));
+  }
+  window.addEventListener('hashchange', () => { route(); if (location.hash.startsWith('#/')) window.scrollTo(0, 0); });
+
+  // ---- Channel performance: delivery & payments, alerts, same video on different channels, topics, posting calendar
+  const todayIso = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);  // India date
+  const monLabel = (ym) => { const [y, m] = ym.split('-'); return MON[+m - 1] + ' ' + y; };
+  const daysIn = (ym) => { const [y, m] = ym.split('-').map(Number); return new Date(y, m, 0).getDate(); };
+  // one line per paid monthly contract (Costs sheet row) and month: what it promised, what has been posted, the pace.
+  // The pace runs over 30 days from the channel's first post that month (channels joined on different dates).
+  const daysBetween = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5);
+  function contracts(ym) {
+    const t = todayIso(), days = 30;
+    const g = groupBy(rows.filter(v => v.committed != null && v.payee && (v.published || '').slice(0, 7) === ym), v => v.payee);
+    return [...g].map(([payee, vs]) => {
+      const promised = vs[0].promised || 0, amount = vs[0].committed, rate = promised ? amount / Math.max(promised, vs.length) : amount / vs.length;
+      const start = vs.map(v => v.published).sort()[0], day = Math.max(1, Math.min(days, daysBetween(start, t) + 1));
+      const posted = vs.length, expected = promised ? Math.min(promised, Math.ceil(promised * day / days)) : null;
+      const projected = promised && day ? Math.min(promised, Math.round(posted / day * days)) : posted;
+      const status = !promised ? 'No target' : posted >= promised ? 'Done' : posted >= expected * 0.9 || expected - posted <= 2 ? 'On track' : 'Behind';
+      return { payee, source: vs[0].source, channel: chanOf(vs[0]), promised, amount, rate, posted, expected, projected, status, start,
+        earned: Math.min(amount, posted * rate), projEarned: Math.min(amount, projected * rate), day, days };
+    });
+  }
+  function drawDelivery() {
+    const months = [...new Set(rows.filter(v => v.committed != null).map(v => (v.published || '').slice(0, 7)).filter(Boolean))].sort();
+    const box = $('dl-body'); box.textContent = ''; $('dl-month').hidden = !!S.month;
+    if (!months.length) { box.appendChild(el('p', 'vd-empty', 'Add amounts in the PR Video Costs sheet to track delivery.')); return; }
+    if (!months.includes(S.dlMonth)) S.dlMonth = months.includes(todayIso().slice(0, 7)) ? todayIso().slice(0, 7) : months[months.length - 1];
+    const sel = $('dl-month'); sel.textContent = ''; sel.hidden = !!S.month;
+    months.forEach(m => { const o = el('option', null, monLabel(m)); o.value = m; o.selected = m === S.dlMonth; sel.appendChild(o); });
+    const list = contracts(S.dlMonth), ord = { Behind: 0, 'On track': 1, 'No target': 2, Done: 3 };
+    list.sort((a, b) => ord[a.status] - ord[b.status] || (a.posted / (a.expected || 1)) - (b.posted / (b.expected || 1)));
+    const tot = (k) => sum(list, x => x[k]);
+    const top = el('div', 'vd-cost-top');
+    [['Committed this month', inr(tot('amount')), list.length + ' contracts'], ['Earned so far', inr(tot('earned')), tot('posted') + ' videos posted × their rate'],
+     ['At the current pace', inr(tot('projEarned')), 'if every channel keeps posting as now'], ['Behind schedule', String(list.filter(x => x.status === 'Behind').length), 'of ' + list.length + ' contracts, at their pace so far']]
+      .forEach(([l, v, n], i) => { const d = el('div', 'vd-cst' + (i === 0 ? ' hi' : '')); d.append(el('span', 'l', l), el('span', 'v', v), el('span', 's', n)); top.appendChild(d); });
+    box.appendChild(top);
+    const tw = el('div', 'vd-ctw'), t = el('table', 'vd-ct vd-dl'), hr = el('tr');
+    ['Channel', 'Source', 'Started', 'Posted / promised', 'Pace', 'Status', 'Earned so far', 'Monthly amount', 'Rate / video', 'By day 30 at this pace'].forEach(x => hr.appendChild(el('th', null, x)));
+    const th = el('thead'); th.appendChild(hr); t.appendChild(th);
+    const tb = el('tbody');
+    list.forEach(x => {
+      const tr = el('tr'), name = el('td'), a = el('a', null, x.payee); a.href = href('channel', x.source, x.channel); name.appendChild(a);
+      const pace = el('td'), bar = el('span', 'vd-pace'), fill = el('i'), mark = el('b');
+      fill.style.width = Math.min(100, x.posted / Math.max(1, x.promised) * 100) + '%';
+      if (x.expected != null) { mark.style.left = Math.min(100, x.expected / Math.max(1, x.promised) * 100) + '%'; bar.title = 'Expected by today: ' + x.expected; }
+      fill.className = x.status === 'Behind' ? 'b' : ''; bar.append(fill, mark); pace.appendChild(bar);
+      const st = el('td'); st.appendChild(el('span', 'vd-pill ' + (x.status === 'Behind' ? 'b' : x.status === 'Done' ? 'ok' : 'w'),
+        x.status === 'Behind' ? 'Behind by ' + (x.expected - x.posted) : x.status));
+      tr.append(name, el('td', null, x.source), el('td', null, dmy(x.start) + ' · day ' + x.day), el('td', null, x.posted + ' / ' + (x.promised || '—')), pace, st,
+        el('td', null, inr(x.earned)), el('td', null, inr(x.amount)), el('td', null, inr(x.rate)), el('td', null, x.projected + ' videos · ' + inr(x.projEarned)));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); tw.appendChild(t); box.appendChild(tw);
+    const pv = rows.filter(v => v.cost != null && v.committed == null && (v.published || '').slice(0, 7) === S.dlMonth);
+    if (pv.length) box.appendChild(el('p', 'vd-note', 'Paid per video: ' + pv.length + ' videos × ' + inr(pv[0].cost) + ' = ' + inr(sum(pv, v => v.cost)) + ' (' + [...new Set(pv.map(v => v.source))].join(', ') + ').'));
+    box.appendChild(el('p', 'vd-note', 'Pace: the promised videos spread over 30 days from the channel\'s first post. The marker on each bar is where it should be by today. Earned = videos posted × the contract rate (monthly amount ÷ videos promised).'));
+  }
+
+  function channelAlerts() {
+    const out = [], bySrc = groupBy(rows, v => v.source);
+    const ym = S.month || todayIso().slice(0, 7), behind = new Map(contracts(ym).filter(x => x.status === 'Behind').map(x => [x.source + '|' + x.channel, x]));
+    bySrc.forEach((list, src) => {
+      const chans = [...groupBy(list, chanOf)].map(([name, vs]) => ({ name, vs, st: stats(vs) }));
+      const typical = median(chans.filter(c => c.st.cpk != null && c.st.got >= 5).map(c => c.st.cpk));
+      chans.forEach(c => {
+        const why = [];
+        if (typical && c.st.cpk != null && c.st.got >= 5 && c.st.cpk > typical * 2) why.push(['b', 'Expensive: ' + inr1(c.st.cpk) + ' per 1,000 views (typical for ' + src + ': ' + inr1(typical) + ')']);
+        if (c.st.got >= 5 && c.st.med != null && c.st.med < 100) why.push(['w', 'Low reach: a typical video gets ' + Math.round(c.st.med) + ' views']);
+        const hidden = c.vs.filter(v => v.views == null).length;
+        if (c.vs.length >= 4 && hidden / c.vs.length >= 0.3) why.push(['w', 'No view count on ' + hidden + ' of ' + c.vs.length + ' videos']);
+        const b = behind.get(src + '|' + c.name);
+        if (b) why.push(['b', 'Behind: ' + b.posted + ' posted, ' + b.expected + ' expected by today (' + b.promised + ' promised)']);
+        if (why.length) out.push({ src, name: c.name, st: c.st, why, best: c.st.best || c.vs[0] });
+      });
+    });
+    return out.sort((a, b) => b.why.filter(w => w[0] === 'b').length - a.why.filter(w => w[0] === 'b').length || b.why.length - a.why.length);
+  }
+  function drawAlerts() {
+    const box = $('al-body'); box.textContent = '';
+    const list = channelAlerts();
+    $('al-note').textContent = list.length ? list.length + ' channels need a look' : 'No channel needs a look right now';
+    if (!list.length) { box.appendChild(el('p', 'vd-empty', 'Every channel is within normal cost, reach and delivery.')); return; }
+    const g = el('div', 'vd-alg');
+    list.slice(0, S.alAll ? list.length : 8).forEach(x => {
+      const a = el('a', 'vd-al'); a.href = href('channel', x.src, x.name);
+      const hh = el('div', 'vd-chh'), t = el('div', 'tx'); t.append(el('b', null, x.name), el('span', 'vd-small', x.src + ' · ' + x.st.n + ' videos · ' + big(x.st.views) + ' views'));
+      hh.append(avatar(x.best), t); a.appendChild(hh);
+      const ul = el('div', 'vd-why'); x.why.forEach(([k, txt]) => ul.appendChild(el('span', 'vd-pill ' + k, txt))); a.appendChild(ul);
+      g.appendChild(a);
+    });
+    box.appendChild(g);
+    if (list.length > 8) { const m = el('button', 'vd-more', S.alAll ? 'Show fewer' : 'Show all ' + list.length); m.type = 'button'; m.addEventListener('click', () => { S.alAll = !S.alAll; drawAlerts(); }); const w = el('div'); w.style.textAlign = 'center'; w.appendChild(m); box.appendChild(w); }
+  }
+
+  // the same video given to several channels: views compared on identical content
+  function drawSame() {
+    const box = $('sc-body'); box.textContent = '';
+    const groups = [...groupBy(rows.filter(v => v.content), v => v.content)].map(([id, vs]) => ({ id, vs: vs.filter(v => v.views != null) }))
+      .filter(g => new Set(g.vs.map(chanOf)).size >= 2);
+    if (!groups.length) { box.appendChild(el('p', 'vd-empty', 'No video has been posted by two channels yet.')); return; }
+    // each channel against the typical (median) views of the same video on the other channels
+    const score = new Map();
+    groups.forEach(g => {
+      const med = median(g.vs.map(v => v.views)) || 1, topV = Math.max(...g.vs.map(v => v.views));
+      g.vs.forEach(v => { const k = v.source + '|' + chanOf(v); const s = score.get(k) || { src: v.source, name: chanOf(v), r: [], wins: 0 }; s.r.push(v.views / med); if (v.views === topV) s.wins++; score.set(k, s); });
+    });
+    const ranks = [...score.values()].filter(s => s.r.length >= 2).map(s => ({ ...s, x: median(s.r) })).sort((a, b) => b.x - a.x);
+    $('sc-note').textContent = groups.length + ' videos posted by 2 or more channels · ' + sum(groups, g => g.vs.length) + ' posts compared';
+    const tw = el('div', 'vd-ctw'), t = el('table', 'vd-ct vd-sct'), hr = el('tr');
+    ['Channel', 'Source', 'Same videos', 'Views vs the same video elsewhere', 'Top channel on'].forEach(x => hr.appendChild(el('th', null, x)));
+    const th = el('thead'); th.appendChild(hr); t.appendChild(th);
+    const tb = el('tbody'), mx = Math.max(2, ...ranks.map(r => r.x));
+    ranks.forEach(r => {
+      const tr = el('tr'), name = el('td'), a = el('a', null, r.name); a.href = href('channel', r.src, r.name); name.appendChild(a);
+      const sc = el('td'), cpk = el('span', 'cpk'), bar = el('span'), fill = el('i'); fill.style.width = Math.min(100, r.x / mx * 100) + '%'; fill.style.background = r.x >= 1 ? 'var(--ok)' : 'var(--acc)';
+      bar.appendChild(fill); cpk.append(bar, el('b', null, r.x.toFixed(1) + '×')); sc.appendChild(cpk);
+      tr.append(name, el('td', null, r.src), el('td', null, String(r.r.length)), sc, el('td', null, r.wins + ' of ' + r.r.length));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); tw.appendChild(t); box.append(el('h3', 'vd-h3', 'Which channel does more with the same video'), tw,
+      el('p', 'vd-note', '1.0× = the typical views the same video got on the other channels. Above 1.0× the channel gets more out of identical content. Channels with 2+ shared videos.'));
+    // the videos themselves
+    box.appendChild(el('h3', 'vd-h3', 'The shared videos'));
+    const g = el('div', 'vd-scg');
+    groups.sort((a, b) => new Set(b.vs.map(chanOf)).size - new Set(a.vs.map(chanOf)).size || sum(b.vs, v => v.views) - sum(a.vs, v => v.views));
+    groups.slice(0, S.scAll ? groups.length : 6).forEach(gr => {
+      const vs = gr.vs.slice().sort((a, b) => b.views - a.views), c = el('div', 'vd-scc');
+      const hh = el('div', 'vd-chh'), th2 = el('button', 'vd-av sq'); th2.type = 'button'; th2.setAttribute('aria-label', 'Play ' + vs[0].video); paintThumb(th2, vs[0]); th2.addEventListener('click', () => watch(vs[0].video, true));
+      const t2 = el('div', 'tx'); t2.append(el('b', null, (vs.find(v => v.title) || {}).title || 'Video ' + gr.id), el('span', 'vd-small', (vs[0].topic || 'Topic not detected') + ' · ' + new Set(vs.map(chanOf)).size + ' channels · ' + big(sum(vs, v => v.views)) + ' views'));
+      hh.append(th2, t2); c.appendChild(hh);
+      const mx2 = vs[0].views || 1;
+      vs.slice(0, 8).forEach(v => {
+        const r = el('button', 'vd-scr'); r.type = 'button'; r.addEventListener('click', () => watch(v.video, true));
+        const b = el('span', 'bar'), f = el('i'); f.style.width = Math.max(2, v.views / mx2 * 100) + '%'; b.appendChild(f);
+        r.append(el('span', 'n', chanOf(v)), b, el('b', null, big(v.views)));
+        c.appendChild(r);
+      });
+      g.appendChild(c);
+    });
+    box.appendChild(g);
+    if (groups.length > 6) { const m = el('button', 'vd-more', S.scAll ? 'Show fewer' : 'Show all ' + groups.length + ' shared videos'); m.type = 'button'; m.addEventListener('click', () => { S.scAll = !S.scAll; drawSame(); }); const w = el('div'); w.style.textAlign = 'center'; w.appendChild(m); box.appendChild(w); }
+  }
+
+  function drawTopics() {
+    const box = $('tp-body'); box.textContent = '';
+    const pool = rows.filter(v => !S.tpSrc || v.source === S.tpSrc), known = pool.filter(v => v.topic), list = [...groupBy(known, v => v.topic)].map(([name, vs]) => ({ name, st: stats(vs) }))
+      .sort((a, b) => (b.st.avg ?? -1) - (a.st.avg ?? -1));
+    $('tp-note').textContent = 'Topic found for ' + known.length + ' of ' + pool.length + ' videos (from captions and the text on thumbnails)';
+    const nav = el('div', 'vd-tabrow'); nav.style.marginBottom = '10px';
+    [['', 'All sources'], ...sourcesList().map(x => [x, x])].forEach(([k, t]) => { const b = el('button', 'vd-tab', t); b.type = 'button'; b.setAttribute('aria-pressed', String((S.tpSrc || '') === k)); b.addEventListener('click', () => { S.tpSrc = k; drawTopics(); }); nav.appendChild(b); });
+    box.appendChild(nav);
+    const tw = el('div', 'vd-ctw'), t = el('table', 'vd-ct'), hr = el('tr');
+    ['Topic', 'Videos', 'Avg views / video', '', 'Median', 'Engagement', 'Total views', '₹ per 1,000 views'].forEach(x => hr.appendChild(el('th', null, x)));
+    const th = el('thead'); th.appendChild(hr); t.appendChild(th);
+    const tb = el('tbody'), mx = Math.max(1, ...list.map(x => x.st.avg || 0));
+    list.forEach((x, i) => {
+      const tr = el('tr', i === 0 ? 'top1' : null), bar = el('td'), cpk = el('span', 'cpk'), b = el('span'), f = el('i');
+      f.style.width = ((x.st.avg || 0) / mx * 100) + '%'; b.appendChild(f); cpk.appendChild(b); bar.appendChild(cpk);
+      tr.append(el('td', null, x.name), el('td', null, String(x.st.n)), el('td', null, big(x.st.avg)), bar, el('td', null, big(x.st.med)),
+        el('td', null, pct(x.st.eng)), el('td', null, big(x.st.views)), el('td', null, x.st.cpk != null ? inr1(x.st.cpk) : '—'));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); tw.appendChild(t); box.appendChild(tw);
+  }
+
+  // Internal PR: who posted on which day
+  function drawCalendar() {
+    const box = $('cal-body'); box.textContent = '';
+    const list = rows.filter(v => v.source === 'Internal PR' && v.published);
+    if (!list.length) { box.appendChild(el('p', 'vd-empty', 'No Internal PR posts yet.')); return; }
+    const now = todayIso(), past = S.month && S.month < now.slice(0, 7);  // a past month: its own days
+    const end = past ? S.month + '-' + String(daysIn(S.month)).padStart(2, '0') : now, first = list.map(v => v.published).sort()[0];
+    const from = S.month ? S.month + '-01' : dmyIso(end, -29), start = from > first ? from : first, days = [];
+    for (let d = start; d <= end; d = dmyIso(d, 1)) days.push(d);
+    const people = [...groupBy(list, chanOf)].sort((a, b) => a[0].localeCompare(b[0]));
+    const tw = el('div', 'vd-calw'), t = el('table', 'vd-cal'), hr = el('tr');
+    hr.appendChild(el('th', 'nm', 'Influencer'));
+    days.forEach(d => { const h = el('th', null, String(+d.slice(8))); h.title = dmy(d); if (new Date(d + 'T00:00:00').getDay() === 0) h.className = 'sun'; hr.appendChild(h); });
+    hr.appendChild(el('th', 'nm', 'Posted'));
+    const th = el('thead'); th.appendChild(hr); t.appendChild(th);
+    const tb = el('tbody');
+    people.forEach(([name, vs]) => {
+      const tr = el('tr'), nm = el('td', 'nm'), a = el('a', null, name); a.href = href('channel', 'Internal PR', name); nm.appendChild(a); tr.appendChild(nm);
+      const by = groupBy(vs, v => v.published), since = vs.map(v => v.published).sort()[0];
+      let active = 0, missed = 0;
+      days.forEach(d => {
+        const n = (by.get(d) || []).length, c = el('td', n ? 'on' : d < since ? 'pre' : 'off');
+        if (n) { active++; c.textContent = n > 1 ? String(n) : '●'; c.title = name + ', ' + dmy(d) + ': ' + n + ' post' + (n > 1 ? 's' : ''); c.addEventListener('click', () => watch(by.get(d)[0].video, true)); }
+        else if (d >= since) { missed++; c.title = name + ', ' + dmy(d) + ': no post'; }
+        tr.appendChild(c);
+      });
+      tr.appendChild(el('td', 'nm', active + ' of ' + (active + missed) + ' days'));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); tw.appendChild(t); box.appendChild(tw);
+    box.appendChild(el('p', 'vd-note', '● = posted that day (a number = more than one post) · empty = no post · grey = before the influencer started. Click a dot to play that video. Days follow the post date in the sheet.'));
+  }
+
+  // ---- comments: what people ask for (comments.py sorts each comment; examples carry no names)
+  const ASK = ['Price', 'Contact number', 'Where to get it', 'How to order', 'Help for an illness'];
+  const CMK = [...ASK, 'Other question', 'Doubt or complaint', 'Thanks or praise'];
+  const quote = (v, ex) => {
+    const a = el('a', 'vd-q'); a.href = href('channel', v.source, chanOf(v));
+    a.appendChild(el('p', null, '“' + ex[1] + '”'));
+    const m = el('span', 'm'); m.append(el('span', 'vd-pill ' + (ex[0] === 'Doubt or complaint' ? 'b' : ASK.includes(ex[0]) ? 'ok' : ''), ex[0]), el('b', null, chanOf(v)),
+      el('span', null, v.video + (ex[3] ? ' · ' + dmy(ex[3]) : '') + (ex[2] ? ' · ' + ex[2] + ' likes' : '')));
+    a.appendChild(m); return a;
+  };
+  function drawComments() {
+    const box = $('cm-body'); box.textContent = '';
+    const read = rows.filter(v => v.cm && v.cm.n), n = sum(read, v => v.cm.n), asks = sum(read, v => v.cm.ask);
+    const kc = {}; read.forEach(v => Object.entries(v.cm.k || {}).forEach(([k, c]) => { kc[k] = (kc[k] || 0) + c; }));
+    const last = read.map(v => v.cm.at).sort().pop();
+    $('cm-note').textContent = read.length ? n + ' comments read on ' + read.length + ' videos · last read ' + dmy(last) : '—';
+    if (!read.length) { box.appendChild(el('p', 'vd-empty', 'No comments read yet for these videos. Comments are read every morning for videos whose comment count grew.')); return; }
+    const topAsk = ASK.filter(k => kc[k]).sort((a, b) => kc[b] - kc[a])[0];
+    const top = el('div', 'vd-cost-top');
+    [['Comments read', full(n), read.length + ' videos with comments'], ['People asking for something', full(asks), pct0(asks / n) + ' of comments'],
+     ['Asked most', topAsk || '—', topAsk ? kc[topAsk] + ' comments' : ''], ['Doubts or complaints', full(kc['Doubt or complaint'] || 0), 'fake, fraud, not working…']]
+      .forEach(([l, v, x], i) => { const d = el('div', 'vd-cst' + (i === 1 ? ' hi' : '')); d.append(el('span', 'l', l), el('span', 'v', v), el('span', 's', x)); top.appendChild(d); });
+    box.appendChild(top);
+    // examples, by kind
+    const nav = el('div', 'vd-tabrow'), kind = S.cmKind || 'asks';
+    [['asks', 'All asks', asks], ...CMK.filter(k => kc[k] && k !== 'Thanks or praise').map(k => [k, k, kc[k]])].forEach(([k, t, c]) => {
+      const b = el('button', 'vd-tab'); b.type = 'button'; b.setAttribute('aria-pressed', String(kind === k)); b.append(t, el('span', null, String(c)));
+      b.addEventListener('click', () => { S.cmKind = k; S.cmAll = false; drawComments(); }); nav.appendChild(b);
+    });
+    box.appendChild(nav);
+    const ex = [];
+    read.forEach(v => (v.cm.ex || []).forEach(e => { if (kind === 'asks' ? ASK.includes(e[0]) : e[0] === kind) ex.push([v, e]); }));
+    ex.sort((a, b) => (b[1][2] || 0) - (a[1][2] || 0) || String(b[1][3]).localeCompare(String(a[1][3])));
+    const qs = el('div', 'vd-qs'); ex.slice(0, S.cmAll ? ex.length : 9).forEach(([v, e]) => qs.appendChild(quote(v, e))); box.appendChild(qs);
+    if (!ex.length) box.appendChild(el('p', 'vd-empty', 'No examples of this kind.'));
+    if (ex.length > 9) { const m = el('button', 'vd-more', S.cmAll ? 'Show fewer' : 'Show all ' + ex.length + ' examples'); m.type = 'button'; m.addEventListener('click', () => { S.cmAll = !S.cmAll; drawComments(); }); const w = el('div'); w.style.textAlign = 'center'; w.appendChild(m); box.appendChild(w); }
+    // channels by how many people ask
+    const ch = [...groupBy(read, v => v.source + '|' + chanOf(v))].map(([k, vs]) => {
+      const c = {}; vs.forEach(v => Object.entries(v.cm.k || {}).forEach(([x, y]) => { c[x] = (c[x] || 0) + y; }));
+      return { src: vs[0].source, name: chanOf(vs[0]), vids: vs.length, n: sum(vs, v => v.cm.n), ask: sum(vs, v => v.cm.ask), c, views: sum(vs, v => v.views) };
+    }).sort((a, b) => b.ask - a.ask || b.n - a.n);
+    box.appendChild(el('h3', 'vd-h3', 'Channels whose viewers ask the most'));
+    const tw = el('div', 'vd-ctw'), t = el('table', 'vd-ct'), hr = el('tr');
+    ['Channel', 'Source', 'Videos', 'Comments read', 'Asking', 'Per 10K views', ...ASK, 'Doubts'].forEach(x => hr.appendChild(el('th', null, x)));
+    const th = el('thead'); th.appendChild(hr); t.appendChild(th);
+    const tb = el('tbody');
+    ch.slice(0, S.cmChAll ? ch.length : 10).forEach(x => {
+      const tr = el('tr'), nm = el('td'), a = el('a', null, x.name); a.href = href('channel', x.src, x.name); nm.appendChild(a);
+      tr.append(nm, el('td', null, x.src), el('td', null, String(x.vids)), el('td', null, String(x.n)), el('td', x.ask ? 'win' : null, String(x.ask)),
+        el('td', null, x.views ? (x.ask / x.views * 1e4).toFixed(1) : '—'), ...ASK.map(k => el('td', null, x.c[k] ? String(x.c[k]) : '')), el('td', null, x.c['Doubt or complaint'] ? String(x.c['Doubt or complaint']) : ''));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); tw.appendChild(t); box.appendChild(tw);
+    if (ch.length > 10) { const m = el('button', 'vd-more', S.cmChAll ? 'Show first 10' : 'Show all ' + ch.length + ' channels'); m.type = 'button'; m.addEventListener('click', () => { S.cmChAll = !S.cmChAll; drawComments(); }); const w = el('div'); w.style.textAlign = 'center'; w.appendChild(m); box.appendChild(w); }
+    box.appendChild(el('p', 'vd-note', 'Up to 100 comments per video, the ones the platform shows first. A comment can count under more than one kind. Writers’ names are not kept and phone numbers are hidden.'));
+  }
+  function cmBox(list) {
+    const read = list.filter(v => v.cm && v.cm.n); if (!read.length) return null;
+    const b = el('div', 'vd-cbox'), n = sum(read, v => v.cm.n), ask = sum(read, v => v.cm.ask), kc = {};
+    read.forEach(v => Object.entries(v.cm.k || {}).forEach(([k, c]) => { kc[k] = (kc[k] || 0) + c; }));
+    b.appendChild(el('h3', 'vd-h3', 'What viewers ask'));
+    kv(b, [[String(n), 'Comments read'], [String(ask), 'Asking for something'], ...ASK.filter(k => kc[k]).map(k => [String(kc[k]), k])], true);
+    const ex = []; read.forEach(v => (v.cm.ex || []).forEach(e => ex.push([v, e])));
+    ex.sort((a, b) => (ASK.includes(b[1][0]) - ASK.includes(a[1][0])) || (b[1][2] || 0) - (a[1][2] || 0));
+    if (ex.length) { const qs = el('div', 'vd-qs'); ex.slice(0, 3).forEach(([v, e]) => qs.appendChild(quote(v, e))); b.appendChild(qs); }
+    return b;
+  }
+
+  // ---- sheet mistakes (sheet_check.py writes checks.json on every refresh)
+  function drawChecks() {
+    const box = $('ck-body'); box.textContent = '';
+    const d = dash.data('checks'), c = d.status === 'ok' && d.data.length ? (d.data[0].items ? d.data[0] : { items: d.data, summary: {} }) : null;
+    if (!c) { $('ck-note').textContent = d.status === 'loading' ? 'Loading…' : '—'; box.appendChild(el('p', 'vd-empty', d.status === 'loading' ? 'Loading the sheet check…' : 'The sheet check arrives with the next refresh.')); return; }
+    const items = c.items || [], fix = items.filter(x => x.level === 'fix').length, sm = c.summary || {};
+    $('ck-note').textContent = items.length ? fix + ' to fix · ' + (items.length - fix) + ' to check' + (c.checked_at ? ' · checked ' + dmy(c.checked_at) : '') : 'No mistakes found';
+    const top = el('div', 'vd-cost-top');
+    [['To fix', String(fix), 'wrong or missing in the sheet'], ['To check', String(items.length - fix), 'may be intended'],
+     ['Links that do not open', String(sm.links_not_opening || 0), 'listed under To fix below'], ['Drive file only', String(sm.drive_only || 0), 'Internal PR rows without the post link']]
+      .forEach(([l, v, x], i) => { const e = el('div', 'vd-cst' + (i === 0 ? ' hi' : '')); e.append(el('span', 'l', l), el('span', 'v', v), el('span', 's', x)); top.appendChild(e); });
+    box.appendChild(top);
+    if (!items.length) { box.appendChild(el('p', 'vd-empty', 'Every row looks right.')); return; }
+    const kinds = [...groupBy(items, x => x.kind)].sort((a, b) => (a[1][0].level === 'fix' ? 0 : 1) - (b[1][0].level === 'fix' ? 0 : 1) || b[1].length - a[1].length);
+    const nav = el('div', 'vd-tabrow'), k = S.ckKind || '';
+    [['', 'All', items.length], ...kinds.map(([x, l]) => [x, x, l.length])].forEach(([key, t, n]) => {
+      const b = el('button', 'vd-tab'); b.type = 'button'; b.setAttribute('aria-pressed', String(k === key)); b.append(t, el('span', null, String(n)));
+      b.addEventListener('click', () => { S.ckKind = key; S.ckAll = false; drawChecks(); }); nav.appendChild(b);
+    });
+    box.appendChild(nav);
+    const list = items.filter(x => !k || x.kind === k), cap = S.ckAll ? list.length : 12;
+    if (window.innerWidth < 700) {  // phones: one card per problem
+      const qs = el('div', 'vd-qs');
+      list.slice(0, cap).forEach(x => {
+        const c = el(x.url ? 'a' : 'div', 'vd-q'); if (x.url) { c.href = x.url; c.target = '_blank'; c.rel = 'noopener'; }
+        const m = el('span', 'm'); m.append(el('span', 'vd-pill ' + (x.level === 'fix' ? 'b' : 'w'), x.kind), el('b', null, x.who || x.source));
+        c.append(m, el('p', null, x.detail), el('span', 'm', x.source + ' · ' + x.where + (x.url ? ' · open ↗' : '')));
+        qs.appendChild(c);
+      });
+      box.appendChild(qs);
+    } else {
+    const tw = el('div', 'vd-ctw'), t = el('table', 'vd-ct'), hr = el('tr');
+    ['Problem', 'Source', 'Where in the sheet', 'Name', 'What to do', 'Link'].forEach(x => hr.appendChild(el('th', null, x)));
+    const th = el('thead'); th.appendChild(hr); t.appendChild(th);
+    const tb = el('tbody');
+    list.slice(0, cap).forEach(x => {
+      const tr = el('tr'), p = el('td'); p.appendChild(el('span', 'vd-pill ' + (x.level === 'fix' ? 'b' : 'w'), x.kind));
+      const lk = el('td');
+      if (x.url) { const a = el('a', null, x.video || 'Open ↗'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; a.title = x.url; lk.appendChild(a); }
+      tr.append(p, el('td', null, x.source), el('td', null, x.where), el('td', null, x.who || ''), el('td', 'wrap', x.detail), lk);
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); tw.appendChild(t); box.appendChild(tw);
+    }
+    if (list.length > 12) { const m = el('button', 'vd-more', S.ckAll ? 'Show first 12' : 'Show all ' + list.length); m.type = 'button'; m.addEventListener('click', () => { S.ckAll = !S.ckAll; drawChecks(); }); const w = el('div'); w.style.textAlign = 'center'; w.appendChild(m); box.appendChild(w); }
+  }
+
+  function drawAll() { drawSeg(); drawTabs(); drawInsights(); drawKpis(); drawSrcBoxes(); drawCost(); drawRecent(); drawWall(); drawDeep(); drawSources(); drawCompare(); drawDelivery(); drawAlerts(); drawSame(); drawTopics(); drawComments(); drawCalendar(); drawChecks(); drawTable(); drawFix(); }
+
+  dash.onData(() => {
+    const d = dash.data('videos');
+    if (d.status !== 'ok') { document.querySelectorAll('.vd-kpi .v').forEach(e => { e.textContent = '—'; }); return; }
+    ALL = d.data.map(v => Object.assign({}, v, { all_views: v.views, all_likes: v.likes, all_comments: v.comments, all_shares: v.shares, all_age: v.alltime_age }));
+    byId = new Map(ALL.map(v => [v.video, v])); KC = {};
+    if (S.month == null) { try { S.month = localStorage.getItem('pv-month') || ''; } catch (x) { S.month = ''; } }
+    applyMonth(); drawMonth();
+    if (!EMBED) { const t = dash.data('thumbs'); if (t.status === 'ok') THUMBS = new Map(t.data.map(r => [r.video, r.img])); }
+    if (S.auto) {
+      const n = (l) => rows.filter(v => v[l + '_views'] != null).length;
+      S.snap = 'all';
+    }
+    drawAll();
+    route();
+  });
+})();
+</script>
+
+</div>
+<p class="pv-foot" id="admFoot">Dashboard built 29 Nov 2026. Public counts as shown on each platform; Instagram via Apify, Facebook and YouTube via Bright Data, our own Facebook Pages via Meta Graph API.</p>
+</body></html>

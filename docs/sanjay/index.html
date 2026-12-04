@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-I6ZMHM/dPNIWOPnhzEiqUGoSBXuXoY1QeioCSmzWFL8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; connect-src 'self'; frame-src https://www.facebook.com https://www.instagram.com https://www.youtube.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sanjay Agency - Video Analytics</title>
+<script src="../assets/dashboard-utils.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}
+body{margin:0;background:#F3F4FA;color:#14163A;font-family:Inter,system-ui,sans-serif}
+</style>
+</head><body>
+<style>
+:root{--ink:#14163A;--ink2:#4A4F6A;--mut:#5F6480;--line:#E8EAF3;--bg:#F3F4FA;--card:#fff;--b1:#3266AD;--b2:#2E7D6B;--b3:#2E3192;--acc:#FF6A3D;--ok:#137A4B;--okbg:#E3F6EC;--warn:#B26A00;--warnbg:#FFF3E0;--chip:#F0F1F7;--sh:0 1px 2px rgba(20,22,58,.04),0 12px 32px rgba(20,22,58,.05);
+  --disp:'Bricolage Grotesque','Inter',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif;
+  color-scheme:light;background:var(--bg);color:var(--ink);font-family:var(--body)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg)}
+
+/* Auth Gate */
+.sp-gate{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center}
+.sp-gate.hidden{display:none}
+.sp-login{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:40px;box-shadow:var(--sh);text-align:center;max-width:380px;width:90%}
+.sp-login h2{font-family:var(--disp);font-size:28px;font-weight:800;margin-bottom:8px}
+.sp-login p{color:var(--ink2);font-size:14px;margin-bottom:24px}
+.sp-login input{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:12px;font:500 15px/1 var(--body);outline:none;margin-bottom:12px}
+.sp-login input:focus{border-color:var(--b3);box-shadow:0 0 0 3px rgba(46,49,146,.12)}
+.sp-login button{width:100%;padding:14px;border:0;border-radius:12px;background:var(--ink);color:#fff;font:600 15px/1 var(--body);cursor:pointer}
+.sp-login button:hover{background:#2A2C5E}
+.sp-login .err{color:#D32F2F;font-size:13px;margin-top:8px;display:none}
+
+/* Main Layout */
+.sp{max-width:1360px;margin:0 auto;padding:20px clamp(14px,2vw,24px) 64px;display:flex;flex-direction:column;gap:24px}
+
+/* Header */
+.sp-header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh)}
+.sp-brand{display:flex;align-items:center;gap:12px}
+.sp-logo{width:40px;height:40px;border-radius:12px;background:var(--b3);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px;font-family:var(--disp)}
+.sp-brand-text h1{font-family:var(--disp);font-size:18px;font-weight:700}
+.sp-brand-text span{font-size:12px;color:var(--mut)}
+.sp-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp-btn{min-height:40px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px/1 var(--body);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.sp-btn:hover{background:var(--chip)}
+.sp-btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sp-btn.primary:hover{background:#2A2C5E}
+.sp-logout{color:var(--mut);font-size:12px;cursor:pointer;text-decoration:underline}
+
+/* Filters */
+.sp-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sp-search{flex:1 1 200px;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:400 14px/1 var(--body);color:var(--ink);outline:none}
+.sp-search:focus{border-color:var(--b3);box-shadow:0 0 0 3px rgba(46,49,146,.12)}
+.sp-select{min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:600 13px/1 var(--body);color:var(--ink2);cursor:pointer}
+.sp-seg{display:flex;gap:3px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.sp-seg button{min-height:36px;padding:0 14px;border:0;border-radius:10px;cursor:pointer;font:600 13px/1 var(--body);background:transparent;color:var(--ink2);white-space:nowrap}
+.sp-seg button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:0 2px 8px rgba(20,22,58,.15)}
+.sp-date-range{display:flex;gap:6px;align-items:center}
+.sp-date-range input{min-height:38px;padding:0 10px;border:1px solid var(--line);border-radius:10px;font:500 13px/1 var(--body);color:var(--ink)}
+.sp-date-range span{color:var(--mut);font-size:13px}
+
+/* KPI Cards */
+.sp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.sp-kpi{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--sh)}
+.sp-kpi:first-child{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 14px 34px rgba(20,22,58,.28)}
+.sp-kpi .label{font-size:12px;font-weight:600;color:var(--ink2)}
+.sp-kpi:first-child .label{color:rgba(255,255,255,.7)}
+.sp-kpi .value{font-family:var(--disp);font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1;margin-top:auto}
+.sp-kpi .sub{font-size:11px;color:var(--mut)}
+.sp-kpi:first-child .sub{color:rgba(255,255,255,.6)}
+
+/* Top Performers */
+.sp-top5{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--sh)}
+.sp-top5 h2{font-family:var(--disp);font-size:20px;font-weight:700;margin-bottom:14px}
+.sp-top5-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.sp-top-card{min-width:0}
+.sp-top-card{display:flex;gap:12px;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--bg);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.sp-top-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,22,58,.08)}
+.sp-top-card .rank{flex:0 0 32px;height:32px;border-radius:10px;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font:700 14px/1 var(--disp)}
+.sp-top-card .rank.r1{background:var(--b3)}
+.sp-top-card .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.sp-top-card .info .name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-top-card .info .meta{font-size:11px;color:var(--mut)}
+.sp-top-card .views-big{font-family:var(--disp);font-size:20px;font-weight:700;white-space:nowrap}
+
+/* Charts Section */
+.sp-charts{display:flex;flex-wrap:wrap;gap:16px}
+.sp-chart-card{flex:1 1 340px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--sh)}
+.sp-chart-card h3{font-family:var(--disp);font-size:17px;font-weight:700;margin-bottom:14px}
+.sp-chart-area{position:relative;height:220px}
+.sp-pie-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sp-pie-leg{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500}
+.sp-pie-leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.sp-bar-chart{display:flex;align-items:flex-end;gap:6px;height:200px;padding-top:10px}
+.sp-bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.sp-bar .bar-fill{width:100%;max-width:40px;border-radius:8px 8px 4px 4px;background:var(--b3);transition:height .3s}
+.sp-bar .bar-label{font-size:10px;color:var(--mut);text-align:center;white-space:nowrap}
+.sp-bar .bar-val{font-size:11px;font-weight:700;color:var(--ink)}
+
+/* Channel Breakdown */
+.sp-channels{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--sh)}
+.sp-channels h2{font-family:var(--disp);font-size:20px;font-weight:700;margin-bottom:14px}
+
+/* Main Table */
+.sp-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
+.sp-table{width:100%;border-collapse:collapse;font-size:13px}
+.sp-table thead{position:sticky;top:0;z-index:2}
+.sp-table th{background:var(--ink);color:#fff;padding:12px 10px;text-align:left;font-weight:600;font-size:12px;white-space:nowrap;cursor:pointer;user-select:none;border:none}
+.sp-table th:hover{background:#2A2C5E}
+.sp-table th .sort-arrow{margin-left:4px;font-size:10px;opacity:.5}
+.sp-table th.sorted .sort-arrow{opacity:1}
+.sp-table td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.sp-table tbody tr:hover{background:#F7F8FC}
+.sp-table .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.sp-table .growth{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.sp-table .growth.up{background:var(--okbg);color:var(--ok)}
+.sp-table .growth.down{background:#FFEDE5;color:#D32F2F}
+.sp-table .growth.na{background:var(--chip);color:var(--mut)}
+.sp-table .status-ok{color:var(--ok);font-weight:600}
+.sp-table .status-err{color:#D32F2F;font-weight:600}
+.sp-table .vid-link{color:var(--b1);text-decoration:none;font-weight:600}
+.sp-table .vid-link:hover{text-decoration:underline}
+.sp-table .thumb-cell{width:44px}
+.sp-table .thumb-img{width:40px;height:40px;border-radius:8px;object-fit:cover;background:var(--chip)}
+.sp-table .channel-name{font-weight:600;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-table .title-cell{max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Pagination */
+.sp-pager{display:flex;justify-content:center;gap:6px;align-items:center;padding:8px 0}
+.sp-pager button{min-width:36px;min-height:36px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:600 13px/1 var(--body);cursor:pointer;color:var(--ink2)}
+.sp-pager button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sp-pager button:hover:not(.active){background:var(--chip)}
+.sp-pager span{font-size:13px;color:var(--mut)}
+
+/* Footer */
+.sp-footer{text-align:center;font-size:12px;color:var(--mut);padding:16px}
+
+/* Mobile */
+@media(max-width:768px){
+  .sp{padding:12px 10px 48px;gap:16px}
+  .sp-header{flex-direction:column;gap:10px;align-items:stretch;padding:12px}
+  .sp-brand{justify-content:center}
+  .sp-actions{justify-content:center}
+  .sp-kpis{grid-template-columns:repeat(2,1fr);gap:8px}
+  .sp-kpi{padding:14px}
+  .sp-kpi .value{font-size:24px}
+  .sp-top5-grid{grid-template-columns:minmax(0,1fr)}
+  .sp-filters{flex-direction:column}
+  .sp-search{width:100%}
+  .sp-seg{overflow-x:auto;flex-wrap:nowrap}
+  .sp-charts{flex-direction:column}
+  .sp-chart-card{flex:1 1 100%}
+  .sp-table{font-size:12px}
+  .sp-table th,.sp-table td{padding:8px 6px}
+  .sp-table .thumb-cell{display:none}
+  .sp-table .title-cell{max-width:120px}
+}
+@media(max-width:480px){
+  .sp-kpis{grid-template-columns:1fr 1fr}
+  .sp-kpi .value{font-size:20px}
+  .sp-date-range{flex-direction:column;align-items:stretch}
+}
+
+/* Scrollbar */
+.sp-table-wrap::-webkit-scrollbar{height:6px}
+.sp-table-wrap::-webkit-scrollbar-track{background:var(--chip);border-radius:3px}
+.sp-table-wrap::-webkit-scrollbar-thumb{background:var(--mut);border-radius:3px}
+
+/* Channel Cards Section */
+.sp-ch-section{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--sh)}
+.sp-ch-header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:16px}
+.sp-ch-header h2{font-family:var(--disp);font-size:22px;font-weight:700}
+.sp-ch-sort{min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:600 13px/1 var(--body);color:var(--ink2);cursor:pointer}
+.sp-ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.sp-chcard{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 2px rgba(20,22,58,.03),0 6px 18px rgba(20,22,58,.04);transition:box-shadow .15s,transform .15s}
+.sp-chcard:hover{box-shadow:0 8px 28px rgba(20,22,58,.1);transform:translateY(-2px)}
+.sp-chcard-top{display:flex;gap:12px;align-items:center}
+.sp-chcard-av{width:48px;height:48px;border-radius:14px;object-fit:cover;background:var(--chip);flex:0 0 48px}
+.sp-chcard-info{flex:1;min-width:0}
+.sp-chcard-info h3{font-family:var(--disp);font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.sp-chcard-info .meta{font-size:12px;color:var(--mut)}
+.sp-chcard-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sp-chcard-stat{display:flex;flex-direction:column;gap:2px}
+.sp-chcard-stat .sv{font-family:var(--disp);font-size:18px;font-weight:700;line-height:1.1}
+.sp-chcard-stat .sl{font-size:11px;color:var(--mut)}
+.sp-chcard-row2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:8px;border-top:1px solid var(--line)}
+.sp-chcard-row2 .sv{font-family:var(--disp);font-size:16px;font-weight:700;line-height:1.1}
+.sp-chcard-contract{font-size:12px;color:var(--ink2);padding:8px 10px;background:var(--chip);border-radius:10px;line-height:1.5}
+.sp-chcard-links{display:flex;gap:10px;justify-content:space-between;padding-top:4px}
+.sp-chcard-links a{font-size:12px;font-weight:600;color:var(--b1);text-decoration:none}
+.sp-chcard-links a:hover{text-decoration:underline}
+
+/* Summary bar (above channels) */
+.sp-ch-summary{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--sh)}
+.sp-ch-summary h2{font-family:var(--disp);font-size:28px;font-weight:800;margin-bottom:4px}
+.sp-ch-summary .sub{font-size:13px;color:var(--mut);margin-bottom:16px}
+.sp-ch-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.sp-ch-kpi{display:flex;flex-direction:column;gap:2px}
+.sp-ch-kpi .v{font-family:var(--disp);font-size:22px;font-weight:700;line-height:1.1}
+.sp-ch-kpi .l{font-size:12px;color:var(--mut)}
+
+/* Agency work queue */
+.sp-work{scroll-margin-top:20px}
+.sp-select{max-width:100%}
+.sp-work-card{min-width:0}
+.sp-work-badge{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:768px){.sp-filters .sp-select{width:100%;min-width:0}.sp-ch-grid{grid-template-columns:minmax(0,1fr)}}
+.sp-work h3{font-family:var(--disp);font-size:18px;margin:24px 0 8px}
+.sp-work-note{font-size:13px;line-height:1.6;color:var(--mut);margin:8px 0 14px}
+.sp-work .sp-table th{cursor:default}
+.sp-work .sp-table td{vertical-align:top;line-height:1.5;overflow-wrap:anywhere;min-width:90px}
+.sp-work .sp-table td:has(.task-detail){min-width:240px;max-width:440px;white-space:pre-wrap}
+.sp-work .sp-table-wrap{box-shadow:none;border-radius:12px;margin:12px 0}
+.sp-work-nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.sp-work-nav a{text-decoration:none}
+.sp-work-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.sp-work-card{border:1px solid var(--line);border-radius:14px;padding:14px;font-size:13px;line-height:1.6}
+.sp-work-card ul{padding-left:18px;margin-top:8px}
+.sp-work-badge{display:inline-block;padding:3px 8px;border-radius:8px;font-size:12px;font-weight:600;background:var(--warnbg);color:var(--warn)}
+.sp-work-badge.fix{background:#FFEDE5;color:#A52A22}
+.sp-work-badge.ok{background:var(--okbg);color:var(--ok)}
+.sp-work button:focus-visible,.sp-work a:focus-visible,.sp-work select:focus-visible{outline:3px solid var(--b1);outline-offset:3px}
+.sp-work-more{margin:10px 0}
+@media(max-width:480px){.sp-work{padding:16px}.sp-work-cards{grid-template-columns:1fr}}
+@media(max-width:700px){
+  .sp-work-list.sp-table-wrap{overflow:visible;border:0}
+  .sp-work-list .sp-table thead{display:none}
+  .sp-work-list .sp-table,.sp-work-list tbody,.sp-work-list tr{display:block;width:100%}
+  .sp-work-list tr{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:12px}
+  .sp-work-list .sp-table td,.sp-work-list .sp-table td:has(.task-detail){display:grid;grid-template-columns:95px minmax(0,1fr);gap:8px;min-width:0;max-width:none;padding:6px 0;border:0}
+  .sp-work-list td::before{content:attr(data-label);font-weight:600;color:var(--mut);font-size:12px}
+}
+
+@media(max-width:768px){
+  .sp-ch-grid{grid-template-columns:1fr}
+  .sp-ch-kpis{grid-template-columns:repeat(2,1fr)}
+  .sp-chcard-stats,.sp-chcard-row2{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+
+<!-- Auth Gate -->
+<div class="sp" id="mainPanel">
+
+  <!-- Header -->
+  <div class="sp-header">
+    <div class="sp-brand">
+      <div class="sp-logo">SA</div>
+      <div class="sp-brand-text">
+        <h1>Sanjay Agency Analytics</h1>
+        <span id="headerMeta">Loading...</span>
+      </div>
+    </div>
+    <div class="sp-actions">
+      <a class="sp-btn" href="#agencyWork" style="text-decoration:none">Errors &amp; work</a>
+      <button class="sp-btn" id="exportBtn" title="Export CSV">&#x2913; Export CSV</button>
+      <button class="sp-btn" id="refreshBtn" title="Refresh Data">&#x21bb; Refresh</button>
+      <a class="sp-logout" href="https://github.com/settings/profile" target="_blank" rel="noopener noreferrer">GitHub account</a>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="sp-filters">
+    <input class="sp-search" type="text" id="searchBox" placeholder="Search video, channel, title...">
+    <div class="sp-seg" id="platFilter">
+      <button type="button" aria-pressed="true" data-val="">All</button>
+      <button type="button" aria-pressed="false" data-val="Facebook">Facebook</button>
+      <button type="button" aria-pressed="false" data-val="Instagram">Instagram</button>
+      <button type="button" aria-pressed="false" data-val="YouTube">YouTube</button>
+    </div>
+    <select class="sp-select" id="monthFilter"><option value="">All Months</option></select>
+    <select class="sp-select" id="channelFilter"><option value="">All Channels</option></select>
+    <div class="sp-seg" id="snapFilter">
+      <button type="button" aria-pressed="true" data-val="all">All Time</button>
+      <button type="button" aria-pressed="false" data-val="d2">Day 1</button>
+      <button type="button" aria-pressed="false" data-val="d7">Day 7</button>
+      <button type="button" aria-pressed="false" data-val="d30">Day 30</button>
+    </div>
+    <div class="sp-date-range">
+      <input type="date" id="dateFrom" title="From date">
+      <span>to</span>
+      <input type="date" id="dateTo" title="To date">
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="sp-kpis" id="kpiCards"></div>
+
+  <!-- Agency Summary -->
+  <div class="sp-ch-summary" id="agencySummary">
+    <h2>Sanjay Agency</h2>
+    <p class="sub" id="agencySub">Loading...</p>
+    <div class="sp-ch-kpis" id="agencyKpis"></div>
+  </div>
+
+  <!-- Channel Cards -->
+  <div class="sp-ch-section">
+    <div class="sp-ch-header">
+      <h2>Channels</h2>
+      <select class="sp-ch-sort" id="chCardSort">
+        <option value="views">Most views</option>
+        <option value="vids">Most videos</option>
+        <option value="avg">Highest avg views</option>
+        <option value="engagement">Best engagement</option>
+        <option value="cpk">Lowest ₹/1K views</option>
+        <option value="name">A → Z</option>
+      </select>
+    </div>
+    <div class="sp-ch-grid" id="chCardGrid"></div>
+  </div>
+
+  <!-- Top 5 Performers -->
+  <div class="sp-top5" id="topSection">
+    <h2>&#9733; Top Performers</h2>
+    <div class="sp-top5-grid" id="topGrid"></div>
+  </div>
+
+  <!-- Charts -->
+  <div class="sp-charts">
+    <div class="sp-chart-card">
+      <h3>Platform Breakdown</h3>
+      <div class="sp-chart-area" id="pieChart"></div>
+      <div class="sp-pie-legend" id="pieLegend"></div>
+    </div>
+    <div class="sp-chart-card">
+      <h3>Channel Performance (Top 10)</h3>
+      <div class="sp-chart-area" id="channelChart" style="height:auto;min-height:220px"></div>
+    </div>
+  </div>
+
+  <!-- Growth Chart -->
+  <div class="sp-charts">
+    <div class="sp-chart-card" style="flex:1 1 100%">
+      <h3>Monthly Video Count & Views</h3>
+      <div class="sp-bar-chart" id="monthlyChart"></div>
+    </div>
+  </div>
+
+  <!-- Channel Breakdown Table -->
+  <div class="sp-channels" id="channelSection">
+    <h2>Channel Summary</h2>
+    <div style="overflow-x:auto;margin-top:12px">
+      <table class="sp-table" id="channelTable">
+        <thead><tr>
+          <th>Channel</th><th>Videos</th><th>Total Views</th><th>Avg Views</th><th>Total Likes</th><th>Total Comments</th><th>Top Video Views</th>
+        </tr></thead>
+        <tbody id="channelBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Main Data Table -->
+  <div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+      <h2 style="font-family:var(--disp);font-size:20px;font-weight:700" id="tableTitle">All Videos</h2>
+      <span style="font-size:13px;color:var(--mut)" id="tableCount"></span>
+    </div>
+    <div class="sp-table-wrap">
+      <table class="sp-table" id="mainTable">
+        <thead><tr>
+          <th data-key="thumb" class="thumb-cell"></th>
+          <th data-key="video" data-sort="str">ID &#x25B4;</th>
+          <th data-key="channel" data-sort="str">Channel</th>
+          <th data-key="platform" data-sort="str">Platform</th>
+          <th data-key="title" data-sort="str">Title</th>
+          <th data-key="published" data-sort="str">Published</th>
+          <th data-key="views" data-sort="num" class="num">Views</th>
+          <th data-key="likes" data-sort="num" class="num">Likes</th>
+          <th data-key="comments" data-sort="num" class="num">Comments</th>
+          <th data-key="shares" data-sort="num" class="num">Shares</th>
+          <th data-key="d2_views" data-sort="num" class="num">Day 1</th>
+          <th data-key="d7_views" data-sort="num" class="num">Day 7</th>
+          <th data-key="d30_views" data-sort="num" class="num">Day 30</th>
+          <th data-key="growth17" data-sort="num" class="num">D1&#x2192;D7</th>
+          <th data-key="growth730" data-sort="num" class="num">D7&#x2192;D30</th>
+          <th data-key="status" data-sort="str">Status</th>
+          <th data-key="link">Link</th>
+        </tr></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <div class="sp-pager" id="pager"></div>
+  </div>
+
+  <!-- Agency errors and work -->
+  <section class="sp-ch-section sp-work" id="agencyWork" aria-labelledby="workTitle">
+    <div class="sp-ch-header"><h2 id="workTitle">Errors &amp; work</h2><span class="sp-work-note">Sanjay Agency</span></div>
+    <nav class="sp-work-nav" aria-label="Agency work sections">
+      <a class="sp-btn" href="#sheetWork">Sheet corrections</a><a class="sp-btn" href="#linkWork">Links to fix</a>
+      <a class="sp-btn" href="#deliveryWork">Delivery &amp; payments</a><a class="sp-btn" href="#alertWork">Channel alerts</a>
+    </nav>
+    <h3 id="sheetWork">Sheet corrections</h3>
+    <p class="sp-work-note">All Sanjay sheet rows, including rows without a video link. Use the problem filter below to choose what to fix.</p>
+    <div class="sp-ch-kpis" id="workKpis"></div>
+    <p class="sp-work-note" id="checksNote" role="status">Loading sheet checks…</p>
+    <label for="checkKind">Problem: </label><select class="sp-select" id="checkKind"><option value="">All problems</option></select>
+    <div id="checksBody"></div>
+    <h3 id="linkWork">Links to fix</h3>
+    <p class="sp-work-note">Uses the video filters above. Open each post and correct the sheet row shown. Counts are the latest fetch status, regardless of snapshot.</p>
+    <div id="fixBody"></div>
+    <h3 id="deliveryWork">Delivery &amp; payments</h3>
+    <p class="sp-work-note">Full channel totals for the selected month and channel. Platform, search, date range and snapshot filters do not reduce contract totals.</p>
+    <label for="workMonth">Contract month: </label><select class="sp-select" id="workMonth"></select>
+    <div id="deliveryBody"></div>
+    <h3 id="alertWork">Channels that need a look</h3>
+    <p class="sp-work-note">The same cost, reach, missing counts and delivery checks as the admin dashboard, for Sanjay Agency. Reach and cost use all months unless a month is selected above.</p>
+    <div class="sp-work-cards" id="alertsBody"></div>
+  </section>
+
+  <div class="sp-footer" id="footer">Sanjay Agency Video Analytics Panel &mdash; Powered by Saat-Saath</div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  const PER_PAGE = 50;
+  const COLORS = ['#2E3192','#3266AD','#2E7D6B','#B26A00','#6A4C93','#C2185B','#5F6B7A','#9C3D2B','#3D7A3D','#D4451B','#1A5276','#7D3C98','#2874A6','#D68910','#1E8449'];
+
+  let ALL = [], filtered = [], sortKey = 'views', sortDir = -1, page = 0;
+  let snap = 'all';
+  let CHECKS = null, checksState = 'loading', checkedAt = '', dataState = 'loading', loadVersion = 0;
+  let checkAll = false, fixAll = false, workMonth = '';
+
+  // Authentication is enforced by private hosting before any asset is served.
+
+  // Helpers
+  const $ = id => document.getElementById(id);
+  const big = n => n == null ? '—' : n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(1)+'K' : String(n);
+  const full = n => n == null ? '—' : n.toLocaleString('en-IN');
+  const pct = (a, b) => (b && a != null) ? ((a/b-1)*100).toFixed(0) + '%' : null;
+  const dmy = d => d ? new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '—';
+
+  async function loadData() {
+    const version = ++loadVersion;
+    dataState = checksState = 'loading'; CHECKS = null;
+    $('headerMeta').textContent = 'Loading…';
+    renderWork();
+    const read = async url => { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error('Data unavailable'); return r.json(); };
+    const [videos, checks] = await Promise.allSettled([read('data.json'), read('checks.json')]);
+    if (version !== loadVersion) return;
+    try {
+        if (videos.status !== 'fulfilled') throw new Error('Video data unavailable');
+        const data = videos.value;
+        const arr = Array.isArray(data) ? data : data && data.data;
+        if (!Array.isArray(arr)) throw new Error('Invalid video data');
+        ALL = PV.records(arr).filter(v => v.source === 'Sanjay Agency');
+        PV.showFreshness(ALL);
+        ALL.forEach(v => {
+          v.growth17 = (v.d2_views != null && v.d7_views != null && v.d2_views > 0) ? Math.round((v.d7_views / v.d2_views - 1) * 100) : null;
+          v.growth730 = (v.d7_views != null && v.d30_views != null && v.d7_views > 0) ? Math.round((v.d30_views / v.d7_views - 1) * 100) : null;
+        });
+        dataState = 'ok';
+        $('headerMeta').textContent = ALL.length + ' videos tracked';
+    } catch (e) { ALL = []; dataState = 'error'; $('headerMeta').textContent = 'Video data could not be loaded. Use Refresh to try again.'; }
+    const c = checks.status === 'fulfilled' ? checks.value : null;
+    const items = c && (Array.isArray(c) ? c : c.items);
+    if (Array.isArray(items) && c.status !== 'unavailable') {
+      CHECKS = items.filter(x => x.source === 'Sanjay Agency');
+      checkedAt = c.checked_at || ''; checksState = 'ok';
+    } else { checksState = 'error'; checkedAt = ''; }
+    const kind = $('checkKind').value;
+    $('checkKind').replaceChildren(new Option('All problems', ''));
+    [...new Set((CHECKS || []).map(x => x.kind))].sort().forEach(k => $('checkKind').add(new Option(k, k)));
+    if ([...$('checkKind').options].some(o => o.value === kind)) $('checkKind').value = kind;
+    checkAll = fixAll = false;
+    initFilters(); applyFilters();
+  }
+
+  function initFilters() {
+    const selectedMonth = $('monthFilter').value, selectedChannel = $('channelFilter').value;
+    const months = [...new Set(ALL.map(v => (v.published||'').slice(0,7)).filter(Boolean))].sort().reverse();
+    const sel = $('monthFilter');
+    sel.innerHTML = '<option value="">All Months</option>';
+    months.forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; sel.appendChild(o); });
+
+    const channels = [...new Set(ALL.map(v => v.channel || v.account || '').filter(Boolean))].sort();
+    const csel = $('channelFilter');
+    csel.innerHTML = '<option value="">All Channels</option>';
+    channels.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; csel.appendChild(o); });
+    if (months.includes(selectedMonth)) sel.value = selectedMonth;
+    if (channels.includes(selectedChannel)) csel.value = selectedChannel;
+  }
+
+  function getFilters() {
+    const search = ($('searchBox').value || '').toLowerCase().trim();
+    const plat = document.querySelector('#platFilter button[aria-pressed=true]').dataset.val;
+    const month = $('monthFilter').value;
+    const channel = $('channelFilter').value;
+    const dateFrom = $('dateFrom').value;
+    const dateTo = $('dateTo').value;
+    snap = document.querySelector('#snapFilter button[aria-pressed=true]').dataset.val;
+    return { search, plat, month, channel, dateFrom, dateTo };
+  }
+
+  function applyFilters() {
+    const f = getFilters();
+    filtered = ALL.filter(v => {
+      if (f.plat && v.platform !== f.plat) return false;
+      if (f.month && (v.published||'').slice(0,7) !== f.month) return false;
+      if (f.channel && (v.channel||v.account||'') !== f.channel) return false;
+      if (f.dateFrom && (v.published||'') < f.dateFrom) return false;
+      if (f.dateTo && (v.published||'') > f.dateTo) return false;
+      if (f.search) {
+        const hay = [v.video, v.channel, v.account, v.title, v.platform].map(x => (x||'').toLowerCase()).join(' ');
+        if (!hay.includes(f.search)) return false;
+      }
+      return true;
+    });
+    page = 0;
+    doSort();
+    render();
+  }
+
+  function doSort() {
+    const key = snap !== 'all' && ['views', 'likes', 'comments', 'shares'].includes(sortKey) ? snap + '_' + sortKey : sortKey;
+    filtered.sort((a, b) => {
+      let av = a[key], bv = b[key];
+      if (av == null && bv == null) return 0;
+      if (av == null) return 1;
+      if (bv == null) return -1;
+      if (typeof av === 'string') return sortDir * av.localeCompare(bv);
+      return sortDir * (av - bv);
+    });
+  }
+
+  function viewsKey() { return snap === 'all' ? 'views' : snap + '_views'; }
+  function likesKey() { return snap === 'all' ? 'likes' : snap + '_likes'; }
+  function commentsKey() { return snap === 'all' ? 'comments' : snap + '_comments'; }
+  function sharesKey() { return snap === 'all' ? 'shares' : snap + '_shares'; }
+
+  const inr = n => n == null ? '—' : '₹' + (n >= 1e5 ? (n/1e5).toFixed(1) + 'L' : n >= 1e3 ? (n/1e3).toFixed(1) + 'K' : n.toLocaleString('en-IN'));
+  const inr1 = n => n == null ? '—' : '₹' + Math.round(n).toLocaleString('en-IN');
+  const pct0 = n => n == null ? '—' : (n * 100).toFixed(1) + '%';
+  const median = arr => { if (!arr.length) return null; const s = arr.slice().sort((a,b) => a-b); const m = Math.floor(s.length/2); return s.length%2 ? s[m] : (s[m-1]+s[m])/2; };
+
+  function render() {
+    renderWork();
+    renderAgencySummary();
+    renderChannelCards();
+    renderKPIs();
+    renderTop5();
+    renderPieChart();
+    renderChannelChart();
+    renderMonthlyChart();
+    renderChannelTable();
+    renderTable();
+  }
+
+  // Keep work text as text nodes: sheet values and scraper errors are untrusted input.
+  function node(tag, text, cls) {
+    const n = document.createElement(tag);
+    if (text != null) n.textContent = String(text);
+    if (cls) n.className = cls;
+    return n;
+  }
+  function workLink(url, label) {
+    try {
+      const u = new URL(PV.url(url));
+      if (!['https:', 'http:'].includes(u.protocol)) return node('span', label || '—');
+      const a = node('a', label || 'Open post ↗', 'vid-link');
+      a.href = u.href; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a;
+    } catch (e) { return node('span', '—'); }
+  }
+  function workTable(box, headers, rows, cards = false) {
+    const wrap = node('div', null, 'sp-table-wrap' + (cards ? ' sp-work-list' : '')), table = node('table', null, 'sp-table');
+    const head = node('thead'), hr = node('tr');
+    headers.forEach(h => { const th = node('th', h); th.scope = 'col'; hr.appendChild(th); });
+    head.appendChild(hr); table.appendChild(head);
+    const body = node('tbody');
+    rows.forEach(cells => {
+      const tr = node('tr');
+      cells.forEach((value, i) => { const td = node('td'); td.dataset.label = headers[i]; if (value instanceof Node) td.appendChild(value); else td.textContent = value == null ? '—' : String(value); tr.appendChild(td); });
+      body.appendChild(tr);
+    });
+    table.appendChild(body); wrap.appendChild(table); box.appendChild(wrap);
+  }
+  function workMore(box, total, expanded, cap, onClick) {
+    if (total <= cap) return;
+    const b = node('button', expanded ? 'Show first ' + cap : 'Show all ' + total, 'sp-btn sp-work-more');
+    b.type = 'button'; b.addEventListener('click', onClick); box.appendChild(b);
+  }
+  function workKpis(box, items) {
+    box.replaceChildren();
+    items.forEach(([label, value]) => { const n = node('div', null, 'sp-ch-kpi'); n.append(node('span', value, 'v'), node('span', label, 'l')); box.appendChild(n); });
+  }
+  function badge(text, level) { return node('span', text, 'sp-work-badge ' + (level || '')); }
+
+  function renderChecks() {
+    const box = $('checksBody'); box.replaceChildren();
+    $('checkKind').disabled = checksState !== 'ok';
+    if (checksState !== 'ok') {
+      $('workKpis').replaceChildren();
+      $('checksNote').textContent = checksState === 'loading' ? 'Loading sheet checks…' : 'Sheet checks could not be loaded. Use Refresh to try again.';
+      return;
+    }
+    const fix = CHECKS.filter(x => x.level === 'fix').length;
+    workKpis($('workKpis'), [['To fix', fix], ['To check', CHECKS.length - fix]]);
+    $('checksNote').textContent = CHECKS.length ? fix + ' to fix · ' + (CHECKS.length - fix) + ' to check' : 'No Sanjay sheet corrections found.';
+    if (checkedAt) {
+      const date = new Date(checkedAt);
+      if (!isNaN(date)) $('checksNote').textContent += ' · Checked ' + date.toLocaleString('en-IN', {timeZone:'Asia/Kolkata'});
+    }
+    const list = CHECKS.filter(x => !$('checkKind').value || x.kind === $('checkKind').value);
+    list.sort((a, b) => (a.level === 'fix' ? 0 : 1) - (b.level === 'fix' ? 0 : 1));
+    if (!list.length) { box.appendChild(node('p', 'No sheet corrections in this selection.', 'sp-work-note')); return; }
+    workTable(box, ['Problem', 'Priority', 'Where in the sheet', 'Name', 'What to do', 'Link'], list.slice(0, checkAll ? list.length : 12).map(x => [
+      x.kind, badge(x.level === 'fix' ? 'To fix' : 'To check', x.level === 'fix' ? 'fix' : ''), x.where, x.who,
+      node('span', x.detail, 'task-detail'), workLink(x.url, x.video || 'Open ↗')
+    ]), true);
+    workMore(box, list.length, checkAll, 12, () => { checkAll = !checkAll; renderChecks(); });
+  }
+
+  function renderFixes() {
+    const box = $('fixBody'); box.replaceChildren();
+    if (dataState !== 'ok') { box.appendChild(node('p', dataState === 'loading' ? 'Loading link status…' : 'Link status is unavailable. Use Refresh to try again.', 'sp-work-note')); return; }
+    const steps = {
+      'Fetch failed': 'Open the post. If it is deleted, private or wrong, replace the link in the sheet row below.',
+      'No view count': 'The post opens but no public view count was found. Check the post and confirm it is public.',
+      'No public link': 'Paste the public video post link in the sheet.'
+    };
+    const list = filtered.filter(v => steps[v.status]).sort((a, b) => (a.status === 'Fetch failed' ? 0 : 1) - (b.status === 'Fetch failed' ? 0 : 1) || String(a.sheet_row).localeCompare(String(b.sheet_row), undefined, {numeric:true}));
+    if (!list.length) { box.appendChild(node('p', 'No links to fix in the selected videos.', 'sp-work-note')); return; }
+    const counts = new Map(); list.forEach(v => counts.set(v.status, (counts.get(v.status) || 0) + 1));
+    counts.forEach((n, status) => box.appendChild(node('p', n + ' · ' + status + ' — ' + steps[status], 'sp-work-note')));
+    workTable(box, ['Video', 'Problem', 'Sheet row', 'Account', 'Link', 'Tries', 'Last error'], list.slice(0, fixAll ? list.length : 10).map(v => [
+      v.video, badge(v.status, v.status === 'Fetch failed' ? 'fix' : ''), v.sheet_row, v.account || v.channel,
+      workLink(v.sheet_link || v.url, 'Open post ↗'), v.tries, node('span', v.last_error || '—', 'task-detail')
+    ]), true);
+    workMore(box, list.length, fixAll, 10, () => { fixAll = !fixAll; renderFixes(); });
+  }
+
+  const indiaToday = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  function workRows(includeChannel = true) {
+    const f = getFilters();
+    return ALL.filter(v => (!f.month || (v.published || '').slice(0, 7) === f.month) && (!includeChannel || !f.channel || (v.channel || v.account || '') === f.channel));
+  }
+  function agencyContracts(rows, ym) {
+    const groups = new Map(), today = indiaToday();
+    rows.filter(v => v.committed != null && v.payee && (v.published || '').slice(0, 7) === ym).forEach(v => {
+      if (!groups.has(v.payee)) groups.set(v.payee, []);
+      groups.get(v.payee).push(v);
+    });
+    return [...groups].map(([payee, vs]) => {
+      const promised = vs[0].promised || 0, amount = vs[0].committed, posted = vs.length;
+      const rate = promised ? amount / Math.max(promised, posted) : amount / posted;
+      const start = vs.map(v => v.published).sort()[0];
+      const elapsed = Math.round((Date.parse(today + 'T00:00:00Z') - Date.parse(start + 'T00:00:00Z')) / 864e5) + 1;
+      const day = Math.max(1, Math.min(30, elapsed));
+      const expected = promised ? Math.min(promised, Math.ceil(promised * day / 30)) : null;
+      const projected = promised ? Math.min(promised, Math.round(posted / day * 30)) : posted;
+      const status = !promised ? 'No target' : posted >= promised ? 'Done' : posted >= expected * 0.9 || expected - posted <= 2 ? 'On track' : 'Behind';
+      return {payee, channel:vs[0].channel || vs[0].account || '', promised, amount, rate, posted, start, day, expected, projected, status,
+        earned:Math.min(amount, posted * rate), projEarned:Math.min(amount, projected * rate)};
+    });
+  }
+  function renderDelivery() {
+    const box = $('deliveryBody'), sel = $('workMonth'); box.replaceChildren(); sel.replaceChildren();
+    if (dataState !== 'ok') { sel.disabled = true; box.appendChild(node('p', dataState === 'loading' ? 'Loading delivery…' : 'Delivery data is unavailable. Use Refresh to try again.', 'sp-work-note')); return; }
+    const rows = workRows();
+    const months = [...new Set(rows.filter(v => v.committed != null).map(v => (v.published || '').slice(0, 7)).filter(Boolean))].sort().reverse();
+    sel.disabled = !months.length || !!getFilters().month;
+    if (!months.length) { box.appendChild(node('p', 'Add contract amounts in the PR Video Costs sheet to track delivery for this selection.', 'sp-work-note')); return; }
+    if (!months.includes(workMonth)) workMonth = months.includes(indiaToday().slice(0, 7)) ? indiaToday().slice(0, 7) : months[0];
+    months.forEach(m => sel.add(new Option(m, m))); sel.value = workMonth;
+    const order = {Behind:0, 'On track':1, 'No target':2, Done:3};
+    const list = agencyContracts(rows, workMonth).sort((a, b) => order[a.status] - order[b.status] || a.payee.localeCompare(b.payee));
+    const sum = key => list.reduce((n, x) => n + x[key], 0), top = node('div', null, 'sp-ch-kpis');
+    workKpis(top, [['Committed this month', inr1(sum('amount'))], ['Earned so far', inr1(sum('earned'))], ['At the current pace', inr1(sum('projEarned'))], ['Behind schedule', list.filter(x => x.status === 'Behind').length]]);
+    box.appendChild(top);
+    workTable(box, ['Channel / payee', 'Started', 'Posted / promised', 'Expected by today', 'Status', 'Earned so far', 'Monthly amount', 'Rate / video', 'By day 30'], list.map(x => [
+      x.payee, dmy(x.start) + ' · day ' + x.day, x.posted + ' / ' + (x.promised || '—'), x.expected,
+      badge(x.status === 'Behind' ? 'Behind by ' + (x.expected - x.posted) : x.status, x.status === 'Behind' ? 'fix' : x.status === 'Done' ? 'ok' : ''),
+      inr1(x.earned), inr1(x.amount), inr1(x.rate), x.projected + ' videos · ' + inr1(x.projEarned)
+    ]));
+    box.appendChild(node('p', 'Pace spreads promised videos over 30 days from the channel’s first post that month, as in the admin dashboard. Earned = posted videos × contract rate, capped at the monthly amount.', 'sp-work-note'));
+  }
+  function renderAlerts() {
+    const box = $('alertsBody'); box.replaceChildren();
+    if (dataState !== 'ok') { box.appendChild(node('p', dataState === 'loading' ? 'Loading channel alerts…' : 'Channel alerts are unavailable. Use Refresh to try again.', 'sp-work-note')); return; }
+    const rows = workRows(false), groups = new Map(), selectedChannel = getFilters().channel;
+    rows.forEach(v => { const name = v.channel || v.account || 'Unknown'; if (!groups.has(name)) groups.set(name, []); groups.get(name).push(v); });
+    const chans = [...groups].map(([name, vs]) => {
+      const got = vs.filter(v => v.views != null), paid = vs.filter(v => v.cost != null && v.views != null);
+      const views = paid.reduce((n, v) => n + v.views, 0);
+      return {name, vs, got:got.length, med:median(got.map(v => v.views)), cpk:views ? paid.reduce((n, v) => n + v.cost, 0) / views * 1000 : null};
+    });
+    const typical = median(chans.filter(c => c.cpk != null && c.got >= 5).map(c => c.cpk));
+    const ym = getFilters().month || indiaToday().slice(0, 7);
+    const behind = new Map(agencyContracts(rows, ym).filter(x => x.status === 'Behind').map(x => [x.channel, x]));
+    const alerts = chans.map(c => {
+      const why = [], missing = c.vs.length - c.got;
+      if (typical && c.cpk != null && c.got >= 5 && c.cpk > typical * 2) why.push(['fix', 'Expensive: ' + inr1(c.cpk) + ' per 1,000 views (typical for Sanjay Agency: ' + inr1(typical) + ').']);
+      if (c.got >= 5 && c.med != null && c.med < 100) why.push(['', 'Low reach: a typical video gets ' + Math.round(c.med) + ' views.']);
+      if (c.vs.length >= 4 && missing / c.vs.length >= 0.3) why.push(['', 'No view count on ' + missing + ' of ' + c.vs.length + ' videos.']);
+      const b = behind.get(c.name);
+      if (b) why.push(['fix', 'Behind in ' + ym + ': ' + b.posted + ' posted, ' + b.expected + ' expected by today (' + b.promised + ' promised).']);
+      return {...c, why};
+    }).filter(c => c.why.length && (!selectedChannel || c.name === selectedChannel)).sort((a, b) => b.why.filter(x => x[0] === 'fix').length - a.why.filter(x => x[0] === 'fix').length || b.why.length - a.why.length);
+    if (!alerts.length) { box.appendChild(node('p', rows.length ? 'No channel alerts for this selection.' : 'No channels in this selection.', 'sp-work-note')); return; }
+    alerts.forEach(c => {
+      const card = node('div', null, 'sp-work-card'), title = node('button', c.name, 'sp-btn'); title.type = 'button';
+      title.addEventListener('click', () => { $('channelFilter').value = c.name; applyFilters(); });
+      card.append(title, node('p', c.vs.length + ' videos')); const ul = node('ul');
+      c.why.forEach(([level, text]) => { const li = node('li'); li.appendChild(badge(text, level)); ul.appendChild(li); });
+      card.appendChild(ul); box.appendChild(card);
+    });
+  }
+  function renderWork() { renderChecks(); renderFixes(); renderDelivery(); renderAlerts(); }
+
+  function buildChannelData() {
+    const chans = Object.create(null);
+    filtered.forEach(v => {
+      const c = v.channel || v.account || 'Unknown';
+      if (!chans[c]) chans[c] = { name: c, vids: 0, views: 0, likes: 0, comments: 0, shares: 0, withViews: 0, cost: 0, committed: null, promised: null, plats: new Set(), page: null, thumb: null, viewsList: [] };
+      const ch = chans[c];
+      ch.vids++;
+      const views = v.views || 0;
+      ch.views += views;
+      ch.likes += (v.likes || 0);
+      ch.comments += (v.comments || 0);
+      ch.shares += (v.shares || 0);
+      if (v.views != null) { ch.withViews++; ch.viewsList.push(v.views); }
+      if (v.cost) ch.cost += v.cost;
+      if (v.committed != null) ch.committed = v.committed;
+      if (v.promised != null) ch.promised = v.promised;
+      ch.plats.add(v.platform || '');
+      if (v.page && !ch.page) ch.page = v.page;
+      if (v.thumb && !ch.thumb) ch.thumb = '../' + v.thumb;
+    });
+    return Object.values(chans).map(ch => {
+      const vs = filtered.filter(v => (v.channel || v.account || 'Unknown') === ch.name), st = PV.stats(vs);
+      Object.assign(ch, {avg:st.avg, med:st.med, engagement:st.eng, cost:st.spent, committed:st.committed,
+        promised:st.promised, rate:st.rate, cpk:st.cpk});
+      ch.platStr = [...ch.plats].filter(Boolean).join(', ');
+      return ch;
+    });
+  }
+
+  function renderAgencySummary() {
+    const st = PV.stats(filtered), channels = new Set(filtered.map(v => v.channel || v.account)).size;
+    $('agencySub').textContent = channels + ' channels · ' + st.n + ' videos sent · ' + st.got + ' measured · ' + st.paidViews + ' paid and measured' + (st.last ? ' · latest post ' + dmy(st.last) : '');
+    const kpis = [
+      [big(st.views), 'Total views'], [st.avg == null ? '—' : full(Math.round(st.avg)), 'Avg per measured video'],
+      [st.med == null ? '—' : full(st.med), 'Median measured video'], [pct0(st.eng), 'Engagement rate'],
+      [pct0(st.hit1k), 'Past 1K views'], [inr1(st.spent), 'Spent so far'], [inr1(st.cpk), '₹ per 1,000 paid views']
+    ];
+    $('agencyKpis').replaceChildren();
+    kpis.forEach(([value, label]) => { const d = node('div', null, 'sp-ch-kpi'); d.append(node('span', value, 'v'), node('span', label, 'l')); $('agencyKpis').appendChild(d); });
+  }
+
+  let chCardSortKey = 'views';
+  function renderChannelCards() {
+    const channels = buildChannelData();
+    const sortFns = {
+      views: (a, b) => b.views - a.views,
+      vids: (a, b) => b.vids - a.vids,
+      avg: (a, b) => b.avg - a.avg,
+      engagement: (a, b) => b.engagement - a.engagement,
+      cpk: (a, b) => { if (a.cpk == null) return 1; if (b.cpk == null) return -1; return a.cpk - b.cpk; },
+      name: (a, b) => a.name.localeCompare(b.name),
+    };
+    channels.sort(sortFns[chCardSortKey] || sortFns.views);
+
+    const grid = $('chCardGrid');
+    grid.innerHTML = '';
+    channels.forEach(ch => {
+      const card = document.createElement('div'); card.className = 'sp-chcard';
+
+      // Top: avatar + name + platform + promised
+      const promisedStr = ch.promised ? ch.vids + ' of ' + ch.promised + ' promised' : ch.vids + ' videos';
+      card.innerHTML =
+        '<div class="sp-chcard-top">' +
+          (ch.thumb ? '<img class="sp-chcard-av" src="' + esc(ch.thumb) + '" alt="" loading="lazy">' : '<div class="sp-chcard-av"></div>') +
+          '<div class="sp-chcard-info"><h3 title="' + esc(ch.name) + '">' + esc(ch.name) + '</h3>' +
+          '<span class="meta">' + esc(ch.platStr) + ' · ' + promisedStr + '</span></div>' +
+        '</div>' +
+
+        // Stats row 1: Total Views | Avg/video | Engagement
+        '<div class="sp-chcard-stats">' +
+          '<div class="sp-chcard-stat"><span class="sv">' + big(ch.views) + '</span><span class="sl">Total views</span></div>' +
+          '<div class="sp-chcard-stat"><span class="sv">' + big(ch.avg) + '</span><span class="sl">Avg / video</span></div>' +
+          '<div class="sp-chcard-stat"><span class="sv">' + pct0(ch.engagement) + '</span><span class="sl">Engagement</span></div>' +
+        '</div>' +
+
+        // Stats row 2: With views | Rate/video | ₹/1K views
+        '<div class="sp-chcard-row2">' +
+          '<div class="sp-chcard-stat"><span class="sv">' + ch.withViews + ' / ' + ch.vids + '</span><span class="sl">With views</span></div>' +
+          '<div class="sp-chcard-stat"><span class="sv">' + inr1(ch.rate) + '</span><span class="sl">Rate / video</span></div>' +
+          '<div class="sp-chcard-stat"><span class="sv">' + (ch.cpk != null ? inr1(ch.cpk) : '—') + '</span><span class="sl">₹ / 1K views</span></div>' +
+        '</div>' +
+
+        // Contract info
+        (ch.committed ? '<div class="sp-chcard-contract">' + inr1(ch.committed) + ' committed across selected months for ' + (ch.promised||'?') + ' videos · ' + inr1(ch.rate) + ' per video · ' + inr1(ch.cost) + ' so far</div>' : '') +
+
+        // Links
+        '<div class="sp-chcard-links">' +
+          (ch.page ? '<a href="' + esc(ch.page) + '" target="_blank" rel="noopener">Facebook profile ↗</a>' : '<span></span>') +
+          '<a href="#" class="ch-videos-link" data-channel="' + esc(ch.name) + '">Videos →</a>' +
+        '</div>';
+
+      grid.appendChild(card);
+    });
+
+    // Videos → link: filter table to that channel
+    grid.querySelectorAll('.ch-videos-link').forEach(a => {
+      a.addEventListener('click', function(e) {
+        e.preventDefault();
+        $('channelFilter').value = this.dataset.channel;
+        applyFilters();
+        $('mainTable').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  }
+
+  $('chCardSort').addEventListener('change', function() {
+    chCardSortKey = this.value;
+    renderChannelCards();
+  });
+
+  function renderKPIs() {
+    const vk = viewsKey(), lk = likesKey(), ck = commentsKey();
+    const totalVids = filtered.length;
+    const totalViews = filtered.reduce((s, v) => s + (v[vk] || 0), 0);
+    const totalLikes = filtered.reduce((s, v) => s + (v[lk] || 0), 0);
+    const totalComments = filtered.reduce((s, v) => s + (v[ck] || 0), 0);
+    const measured = filtered.filter(v => v[vk] != null).length;
+    const avgViews = measured ? Math.round(totalViews / measured) : null;
+    const withViews = filtered.filter(v => v[vk] != null);
+    const maxV = withViews.length ? Math.max(...withViews.map(v => v[vk])) : 0;
+    const topVid = withViews.find(v => v[vk] === maxV);
+    const okCount = filtered.filter(v => v.status === 'OK').length;
+    const snapLabel = snap === 'all' ? 'All Time' : snap === 'd2' ? 'Day 1' : snap === 'd7' ? 'Day 7' : 'Day 30';
+
+    const kpis = [
+      { label: 'Total Videos', value: full(totalVids), sub: snapLabel + ' view' },
+      { label: 'Total Views', value: big(totalViews), sub: full(totalViews) },
+      { label: 'Avg Views / Measured Video', value: big(avgViews), sub: full(avgViews) },
+      { label: 'Total Likes', value: big(totalLikes), sub: full(totalLikes) },
+      { label: 'Total Comments', value: big(totalComments), sub: full(totalComments) },
+      { label: 'Top Video', value: big(maxV), sub: topVid ? (topVid.channel || topVid.account) : '—' },
+      { label: 'Active Channels', value: String(new Set(filtered.map(v => v.channel || v.account)).size), sub: '' },
+      { label: 'Fetch OK', value: okCount + '/' + totalVids, sub: Math.round(okCount/Math.max(1,totalVids)*100) + '% success' },
+    ];
+    const box = $('kpiCards');
+    box.innerHTML = '';
+    kpis.forEach(k => {
+      const d = document.createElement('div'); d.className = 'sp-kpi';
+      d.innerHTML = '<span class="label">' + k.label + '</span><span class="value">' + k.value + '</span><span class="sub">' + esc(k.sub) + '</span>';
+      box.appendChild(d);
+    });
+  }
+
+  function renderTop5() {
+    const vk = viewsKey();
+    const top = filtered.filter(v => v[vk] != null).sort((a, b) => (b[vk]||0) - (a[vk]||0)).slice(0, 5);
+    const grid = $('topGrid');
+    grid.innerHTML = '';
+    top.forEach((v, i) => {
+      const d = document.createElement('div'); d.className = 'sp-top-card';
+      const postUrl = v.post_url || v.url;
+      d.innerHTML = '<div class="rank' + (i === 0 ? ' r1' : '') + '">#' + (i+1) + '</div>'
+        + '<div class="info"><span class="name">' + esc(v.channel || v.account) + '</span>'
+        + '<span class="meta">' + esc(v.platform||'') + ' &middot; ' + dmy(v.published) + '</span></div>'
+        + '<div class="views-big">' + big(v[vk]) + '</div>';
+      d.addEventListener('click', () => { if (postUrl) window.open(postUrl, '_blank', 'noopener,noreferrer'); });
+      grid.appendChild(d);
+    });
+  }
+
+  function renderPieChart() {
+    const vk = viewsKey();
+    const platData = Object.create(null);
+    filtered.forEach(v => { const p = v.platform || 'Other'; platData[p] = (platData[p]||0) + (v[vk]||0); });
+    const entries = Object.entries(platData).sort((a,b) => b[1]-a[1]);
+    const total = entries.reduce((s,[,v]) => s+v, 0) || 1;
+
+    const box = $('pieChart');
+    box.innerHTML = '';
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 220 220');
+    svg.style.width = '100%'; svg.style.maxWidth = '220px'; svg.style.margin = '0 auto'; svg.style.display = 'block';
+    let angle = 0;
+    entries.forEach(([name, val], i) => {
+      const pct = val / total;
+      if (pct < 0.005) return;
+      const startAngle = angle, endAngle = angle + pct * Math.PI * 2;
+      const x1 = 110 + 95 * Math.cos(startAngle), y1 = 110 + 95 * Math.sin(startAngle);
+      const x2 = 110 + 95 * Math.cos(endAngle), y2 = 110 + 95 * Math.sin(endAngle);
+      const large = pct > 0.5 ? 1 : 0;
+      const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+      if (entries.length === 1) {
+        path.setAttribute('d', 'M 110 15 A 95 95 0 1 1 109.99 15 Z');
+      } else {
+        path.setAttribute('d', 'M110,110 L'+x1+','+y1+' A95,95 0 '+large+',1 '+x2+','+y2+' Z');
+      }
+      path.setAttribute('fill', COLORS[i % COLORS.length]);
+      svg.appendChild(path);
+      angle = endAngle;
+    });
+    // center circle for donut
+    const circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    circle.setAttribute('cx','110'); circle.setAttribute('cy','110'); circle.setAttribute('r','55'); circle.setAttribute('fill','white');
+    svg.appendChild(circle);
+    const txt = document.createElementNS('http://www.w3.org/2000/svg','text');
+    txt.setAttribute('x','110'); txt.setAttribute('y','115'); txt.setAttribute('text-anchor','middle');
+    txt.setAttribute('font-size','18'); txt.setAttribute('font-weight','700'); txt.setAttribute('fill','var(--ink)');
+    txt.textContent = big(total);
+    svg.appendChild(txt);
+    box.appendChild(svg);
+
+    const legend = $('pieLegend');
+    legend.innerHTML = '';
+    entries.forEach(([name, val], i) => {
+      const d = document.createElement('span'); d.className = 'sp-pie-leg';
+      d.innerHTML = '<i style="background:'+COLORS[i%COLORS.length]+'"></i>' + esc(name) + ' (' + Math.round(val/total*100) + '%)';
+      legend.appendChild(d);
+    });
+  }
+
+  function renderChannelChart() {
+    const vk = viewsKey();
+    const chanData = Object.create(null);
+    filtered.forEach(v => { const c = v.channel || v.account || 'Unknown'; chanData[c] = (chanData[c]||0) + (v[vk]||0); });
+    const top10 = Object.entries(chanData).sort((a,b) => b[1]-a[1]).slice(0, 10);
+    const max = Math.max(1, ...top10.map(([,v]) => v));
+    const box = $('channelChart');
+    box.innerHTML = '';
+    top10.forEach(([name, val], i) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;gap:8px;margin-bottom:6px';
+      const label = document.createElement('span');
+      label.style.cssText = 'flex:0 0 120px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right';
+      label.textContent = name;
+      label.title = name;
+      const barWrap = document.createElement('div');
+      barWrap.style.cssText = 'flex:1;height:22px;background:var(--chip);border-radius:6px;overflow:hidden';
+      const bar = document.createElement('div');
+      bar.style.cssText = 'height:100%;border-radius:6px;background:'+COLORS[i%COLORS.length]+';width:'+Math.max(2, val/max*100)+'%;transition:width .3s';
+      barWrap.appendChild(bar);
+      const valLabel = document.createElement('span');
+      valLabel.style.cssText = 'flex:0 0 60px;font-size:12px;font-weight:700;text-align:right';
+      valLabel.textContent = big(val);
+      row.append(label, barWrap, valLabel);
+      box.appendChild(row);
+    });
+  }
+
+  function renderMonthlyChart() {
+    const vk = viewsKey();
+    const monthData = Object.create(null);
+    filtered.forEach(v => {
+      const m = (v.published||'').slice(0,7);
+      if (!m) return;
+      if (!monthData[m]) monthData[m] = { count: 0, views: 0 };
+      monthData[m].count++;
+      monthData[m].views += (v[vk] || 0);
+    });
+    const months = Object.keys(monthData).sort();
+    const maxViews = Math.max(1, ...months.map(m => monthData[m].views));
+    const box = $('monthlyChart');
+    box.innerHTML = '';
+    if (!months.length) { box.textContent = 'No data'; return; }
+    months.forEach(m => {
+      const d = document.createElement('div'); d.className = 'sp-bar';
+      const h = Math.max(8, monthData[m].views / maxViews * 180);
+      d.innerHTML = '<span class="bar-val">' + big(monthData[m].views) + '</span>'
+        + '<div class="bar-fill" style="height:' + h + 'px"></div>'
+        + '<span class="bar-label">' + m.slice(5) + '/' + m.slice(2,4) + '<br><small>' + monthData[m].count + ' vid</small></span>';
+      box.appendChild(d);
+    });
+  }
+
+  function renderChannelTable() {
+    const vk = viewsKey(), lk = likesKey(), ck = commentsKey();
+    const chanData = Object.create(null);
+    filtered.forEach(v => {
+      const c = v.channel || v.account || 'Unknown';
+      if (!chanData[c]) chanData[c] = { vids: 0, got: 0, views: 0, likes: 0, comments: 0, max: 0 };
+      chanData[c].vids++;
+      if (v[vk] != null) chanData[c].got++;
+      chanData[c].views += (v[vk]||0);
+      chanData[c].likes += (v[lk]||0);
+      chanData[c].comments += (v[ck]||0);
+      if ((v[vk]||0) > chanData[c].max) chanData[c].max = v[vk];
+    });
+    const rows = Object.entries(chanData).sort((a,b) => b[1].views - a[1].views);
+    const body = $('channelBody');
+    body.innerHTML = '';
+    rows.forEach(([name, d]) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td class="channel-name" title="'+esc(name)+'">'+esc(name)+'</td>'
+        + '<td class="num">'+d.vids+'</td>'
+        + '<td class="num">'+full(d.views)+'</td>'
+        + '<td class="num">'+full(d.got ? Math.round(d.views/d.got) : null)+'</td>'
+        + '<td class="num">'+full(d.likes)+'</td>'
+        + '<td class="num">'+full(d.comments)+'</td>'
+        + '<td class="num">'+full(d.max)+'</td>';
+      body.appendChild(tr);
+    });
+  }
+
+  function renderTable() {
+    const start = page * PER_PAGE, end = start + PER_PAGE;
+    const slice = filtered.slice(start, end);
+    const body = $('tableBody');
+    body.innerHTML = '';
+    const vk = viewsKey();
+
+    $('tableCount').textContent = filtered.length + ' videos' + (filtered.length !== ALL.length ? ' (filtered from ' + ALL.length + ')' : '');
+    $('tableTitle').textContent = snap === 'all' ? 'All Videos' : snap === 'd2' ? 'Day 1 Videos' : snap === 'd7' ? 'Day 7 Videos' : 'Day 30 Videos';
+
+    slice.forEach(v => {
+      const tr = document.createElement('tr');
+      const postUrl = v.post_url || v.url;
+      const thumbSrc = v.thumb ? '../' + v.thumb : '';
+      const growthBadge = (val) => {
+        if (val == null) return '<span class="growth na">—</span>';
+        return '<span class="growth ' + (val >= 0 ? 'up' : 'down') + '">' + (val >= 0 ? '+' : '') + val + '%</span>';
+      };
+      tr.innerHTML = '<td class="thumb-cell">' + (thumbSrc ? '<img class="thumb-img" src="'+esc(thumbSrc)+'" alt="" loading="lazy">' : '') + '</td>'
+        + '<td><a class="vid-link" href="'+esc(postUrl||'#')+'" target="_blank" rel="noopener">'+esc(v.video)+'</a></td>'
+        + '<td class="channel-name" title="'+esc(v.channel||v.account||'')+'">'+esc(v.channel||v.account||'')+'</td>'
+        + '<td>'+esc(v.platform||'')+'</td>'
+        + '<td class="title-cell" title="'+esc(v.title||'')+'">'+esc(v.title||'—')+'</td>'
+        + '<td>'+dmy(v.published)+'</td>'
+        + '<td class="num">'+full(v[vk])+'</td>'
+        + '<td class="num">'+full(v[likesKey()])+'</td>'
+        + '<td class="num">'+full(v[commentsKey()])+'</td>'
+        + '<td class="num">'+full(v[sharesKey()])+'</td>'
+        + '<td class="num">'+(v.d2_views != null ? full(v.d2_views) : '—')+'</td>'
+        + '<td class="num">'+(v.d7_views != null ? full(v.d7_views) : '—')+'</td>'
+        + '<td class="num">'+(v.d30_views != null ? full(v.d30_views) : '—')+'</td>'
+        + '<td class="num">'+growthBadge(v.growth17)+'</td>'
+        + '<td class="num">'+growthBadge(v.growth730)+'</td>'
+        + '<td>'+(v.status === 'OK' ? '<span class="status-ok">OK</span>' : '<span class="status-err">'+esc(v.status||'—')+'</span>')+'</td>'
+        + '<td>'+(postUrl ? '<a class="vid-link" href="'+esc(postUrl)+'" target="_blank" rel="noopener">&#x2197;</a>' : '')+'</td>';
+      body.appendChild(tr);
+    });
+
+    renderPager();
+  }
+
+  function renderPager() {
+    const totalPages = Math.ceil(filtered.length / PER_PAGE);
+    const box = $('pager');
+    box.innerHTML = '';
+    if (totalPages <= 1) return;
+
+    const addBtn = (label, pg, active) => {
+      const b = document.createElement('button'); b.textContent = label;
+      if (active) b.className = 'active';
+      b.addEventListener('click', () => { page = pg; renderTable(); window.scrollTo({ top: $('mainTable').offsetTop - 80, behavior: 'smooth' }); });
+      box.appendChild(b);
+    };
+
+    if (page > 0) addBtn('←', page - 1, false);
+    const start = Math.max(0, page - 2), end = Math.min(totalPages, start + 5);
+    for (let i = start; i < end; i++) addBtn(String(i + 1), i, i === page);
+    if (page < totalPages - 1) addBtn('→', page + 1, false);
+    box.appendChild(Object.assign(document.createElement('span'), { textContent: ' of ' + totalPages + ' pages' }));
+  }
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  // Sort headers
+  $('mainTable').querySelector('thead').addEventListener('click', function(e) {
+    const th = e.target.closest('th');
+    if (!th || !th.dataset.sort) return;
+    const key = th.dataset.key;
+    if (sortKey === key) sortDir *= -1;
+    else { sortKey = key; sortDir = th.dataset.sort === 'num' ? -1 : 1; }
+    document.querySelectorAll('#mainTable th').forEach(h => h.classList.remove('sorted'));
+    th.classList.add('sorted');
+    doSort();
+    page = 0;
+    renderTable();
+  });
+
+  // Filter events
+  document.querySelectorAll('.sp-seg').forEach(seg => {
+    seg.addEventListener('click', function(e) {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false'));
+      btn.setAttribute('aria-pressed', 'true');
+      applyFilters();
+    });
+  });
+  $('monthFilter').addEventListener('change', applyFilters);
+  $('channelFilter').addEventListener('change', applyFilters);
+  $('searchBox').addEventListener('input', debounce(applyFilters, 300));
+  $('dateFrom').addEventListener('change', applyFilters);
+  $('dateTo').addEventListener('change', applyFilters);
+  $('refreshBtn').addEventListener('click', loadData);
+  $('checkKind').addEventListener('change', () => { checkAll = false; renderChecks(); });
+  $('workMonth').addEventListener('change', () => { workMonth = $('workMonth').value; renderDelivery(); renderAlerts(); });
+
+  // CSV Export
+  $('exportBtn').addEventListener('click', function() {
+    if (!filtered.length) return;
+    const headers = ['Video ID','Channel','Platform','Title','Published','Views','Likes','Comments','Shares','Day 1 Views','Day 7 Views','Day 30 Views','D1→D7 Growth','D7→D30 Growth','Status','URL'];
+    const csvRows = [headers.map(PV.csvCell).join(',')];
+    filtered.forEach(v => {
+      csvRows.push([
+        v.video, v.channel||v.account||'', v.platform,
+        v.title||'', v.published||'',
+        v.views ?? '', v.likes ?? '', v.comments ?? '', v.shares ?? '',
+        v.d2_views ?? '', v.d7_views ?? '', v.d30_views ?? '',
+        v.growth17 != null ? v.growth17+'%' : '', v.growth730 != null ? v.growth730+'%' : '',
+        v.status||'', v.post_url||v.url||''
+      ].map(PV.csvCell).join(','));
+    });
+    const blob = new Blob(['﻿' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'sanjay_agency_videos_' + new Date().toISOString().slice(0,10) + '.csv';
+    a.click();
+  });
+
+  function debounce(fn, ms) { let t; return function() { clearTimeout(t); t = setTimeout(fn, ms); }; }
+
+  loadData();
+
+  // Boot
+  document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.style.visibility = 'hidden'; }, true);
+})();
+</script>
+
+<p id="admFoot" style="max-width:1360px;margin:0 auto;padding:0 24px 32px;font-size:.8125rem;color:#5F6480">
+Dashboard built 29 Nov 2026. Public counts as shown on each platform.</p>
+</body></html>
