@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8ldbboCq5tgkpNwJCkkS2hfDJh1ooDTqki9ivfaXDBk=' 'sha256-fT8VxOVjR+8vcF2rGbSN+RXSibhPKBue7LGyyk9wM5o='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; connect-src 'self'; frame-src https://www.facebook.com https://www.instagram.com https://www.youtube.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8ldbboCq5tgkpNwJCkkS2hfDJh1ooDTqki9ivfaXDBk=' 'sha256-f3NnrdiOj3JK5b+wv7rxLLoXCPiwEOFxA834oEKcjZ4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; connect-src 'self'; frame-src https://www.facebook.com https://www.instagram.com https://www.youtube.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PR video analytics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -841,12 +841,21 @@ dash.calc('status', {
   let rows = [], byId = new Map(), ALL = [], KC = {};
   // ---- month: every section counts the videos posted in the chosen month (by post date); '' = all months
   const monthOf = (v) => (v.published || '').slice(0, 7);
-  function applyMonth() { rows = S.month ? ALL.filter(v => monthOf(v) === S.month) : ALL; }
+  const RECENT = { last2: 2, last7: 7, last30: 30 };
+  const recentDays = () => RECENT[S.month] || 0;            // 0 unless a 'last N days' choice is picked
+  const curMonth = () => recentDays() ? '' : S.month;        // a calendar month (YYYY-MM) or ''
+  const postedAt = (v) => { const t = Date.parse(v.published_at || (v.published ? v.published + 'T00:00:00+05:30' : '')); return isNaN(t) ? null : t; };
+  function applyMonth() {
+    const n = recentDays(), now = Date.now();
+    // a post date more than a day ahead is a typing mistake in the sheet, not a recent upload
+    rows = n ? ALL.filter(v => { const t = postedAt(v); return t != null && t >= now - n * 864e5 && t <= now + 864e5; })
+      : S.month ? ALL.filter(v => monthOf(v) === S.month) : ALL;
+  }
   function drawMonth() {
     const sel = $('f-month'), months = [...new Set(ALL.map(monthOf).filter(Boolean))].sort().reverse();
-    if (S.month && !months.includes(S.month)) { S.month = ''; applyMonth(); }
+    if (S.month && !RECENT[S.month] && !months.includes(S.month)) { S.month = ''; applyMonth(); }
     sel.textContent = '';
-    [['', 'All months'], ...months.map(m => [m, monLabel(m)])].forEach(([k, t]) => { const o = el('option', null, t); o.value = k; o.selected = k === S.month; sel.appendChild(o); });
+    [['', 'All months'], ['last2', 'Last 2 days'], ['last7', 'Last 7 days'], ['last30', 'Last 30 days'], ...months.map(m => [m, monLabel(m)])].forEach(([k, t]) => { const o = el('option', null, t); o.value = k; o.selected = k === S.month; sel.appendChild(o); });
   }
   $('f-month').addEventListener('change', (e) => {
     S.month = e.target.value; try { localStorage.setItem('pv-month', S.month); } catch (x) {}
@@ -1557,10 +1566,10 @@ dash.calc('status', {
   }
   function drawDelivery() {
     const months = [...new Set(rows.filter(v => v.committed != null).map(v => (v.published || '').slice(0, 7)).filter(Boolean))].sort();
-    const box = $('dl-body'); box.textContent = ''; $('dl-month').hidden = !!S.month;
+    const box = $('dl-body'); box.textContent = ''; $('dl-month').hidden = !!curMonth();
     if (!months.length) { box.appendChild(el('p', 'vd-empty', 'Add amounts in the PR Video Costs sheet to track delivery.')); return; }
     if (!months.includes(S.dlMonth)) S.dlMonth = months.includes(todayIso().slice(0, 7)) ? todayIso().slice(0, 7) : months[months.length - 1];
-    const sel = $('dl-month'); sel.textContent = ''; sel.hidden = !!S.month;
+    const sel = $('dl-month'); sel.textContent = ''; sel.hidden = !!curMonth();
     months.forEach(m => { const o = el('option', null, monLabel(m)); o.value = m; o.selected = m === S.dlMonth; sel.appendChild(o); });
     const list = contracts(S.dlMonth), ord = { Behind: 0, 'On track': 1, 'No target': 2, Done: 3 };
     list.sort((a, b) => ord[a.status] - ord[b.status] || (a.posted / (a.expected || 1)) - (b.posted / (b.expected || 1)));
@@ -1594,7 +1603,7 @@ dash.calc('status', {
 
   function channelAlerts() {
     const out = [], bySrc = groupBy(rows, v => v.source);
-    const ym = S.month || todayIso().slice(0, 7), behind = new Map(contracts(ym).filter(x => x.status === 'Behind').map(x => [x.source + '|' + x.channel, x]));
+    const ym = curMonth() || todayIso().slice(0, 7), behind = new Map(contracts(ym).filter(x => x.status === 'Behind').map(x => [x.source + '|' + x.channel, x]));
     bySrc.forEach((list, src) => {
       const chans = [...groupBy(list, chanOf)].map(([name, vs]) => ({ name, vs, st: stats(vs) }));
       const typical = median(chans.filter(c => c.st.cpk != null && c.st.got >= 5).map(c => c.st.cpk));
@@ -1704,9 +1713,9 @@ dash.calc('status', {
     const box = $('cal-body'); box.textContent = '';
     const list = rows.filter(v => v.source === 'Internal PR' && v.published);
     if (!list.length) { box.appendChild(el('p', 'vd-empty', 'No Internal PR posts yet.')); return; }
-    const now = todayIso(), past = S.month && S.month < now.slice(0, 7);  // a past month: its own days
-    const end = past ? S.month + '-' + String(daysIn(S.month)).padStart(2, '0') : now, first = list.map(v => v.published).sort()[0];
-    const from = S.month ? S.month + '-01' : dmyIso(end, -29), start = from > first ? from : first, days = [];
+    const ym = curMonth(), now = todayIso(), past = ym && ym < now.slice(0, 7);  // a past month: its own days
+    const end = past ? ym + '-' + String(daysIn(ym)).padStart(2, '0') : now, first = list.map(v => v.published).sort()[0];
+    const from = ym ? ym + '-01' : dmyIso(end, -((recentDays() || 30) - 1)), start = from > first ? from : first, days = [];
     for (let d = start; d <= end; d = dmyIso(d, 1)) days.push(d);
     const people = [...groupBy(list, chanOf)].sort((a, b) => a[0].localeCompare(b[0]));
     const tw = el('div', 'vd-calw'), t = el('table', 'vd-cal'), hr = el('tr');
@@ -1868,5 +1877,5 @@ dash.calc('status', {
 </script>
 
 </div>
-<p class="pv-foot" id="admFoot">Dashboard built 09 Dec 2026. Public counts as shown on each platform; Instagram via Apify, Facebook and YouTube via Bright Data, our own Facebook Pages via Meta Graph API.</p>
+<p class="pv-foot" id="admFoot">Dashboard built 10 Dec 2026. Public counts as shown on each platform; Instagram via Apify, Facebook and YouTube via Bright Data, our own Facebook Pages via Meta Graph API.</p>
 </body></html>
