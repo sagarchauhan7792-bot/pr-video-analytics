@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8ldbboCq5tgkpNwJCkkS2hfDJh1ooDTqki9ivfaXDBk=' 'sha256-f3NnrdiOj3JK5b+wv7rxLLoXCPiwEOFxA834oEKcjZ4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; connect-src 'self'; frame-src https://www.facebook.com https://www.instagram.com https://www.youtube.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8ldbboCq5tgkpNwJCkkS2hfDJh1ooDTqki9ivfaXDBk=' 'sha256-QmsiFEQCDzK7YjYpYry0rWp47uvE7pC3nw48JJ+3JnI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; connect-src 'self'; frame-src https://www.facebook.com https://www.instagram.com https://www.youtube.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PR video analytics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -837,7 +837,7 @@ dash.calc('status', {
     if (t) { node.style.backgroundImage = 'url("' + t + '")'; node.classList.add('has'); } else node.style.backgroundImage = '';
   }
 
-  const S = { recentDays: 7, recentN: 12, snap: 'd7', plat: 'All', src: 'All', sel: null, playing: false, wallN: 12, sortKey: null, sortDir: -1, auto: true, accAll: false, cmpA: null, cmpB: null };
+  const S = { chSort: 'new', recentDays: 7, recentN: 12, snap: 'd7', plat: 'All', src: 'All', sel: null, playing: false, wallN: 12, sortKey: null, sortDir: -1, auto: true, accAll: false, cmpA: null, cmpB: null };
   let rows = [], byId = new Map(), ALL = [], KC = {};
   // ---- month: every section counts the videos posted in the chosen month (by post date); '' = all months
   const monthOf = (v) => (v.published || '').slice(0, 7);
@@ -1499,17 +1499,33 @@ dash.calc('status', {
     head.appendChild(cb);
     const cq = cmBox(list); if (cq) head.appendChild(cq);
     box.appendChild(head);
-    const row = el('div', 'vd-row'), card = el('section', 'vd-card vd-w3'), top = el('div', 'vd-ch');
-    top.append(el('h2', 'vd-h2', 'Videos'), el('span', 'vd-note', st.n + ' videos · sorted by all-time views · click one to ' + (EMBED ? 'play it' : 'open its breakdown')));
-    card.appendChild(top);
-    const sorted = list.slice().sort((a, b) => (b.views ?? -1) - (a.views ?? -1) || String(b.published).localeCompare(String(a.published)));
+    const row = el('div', 'vd-row'), card = el('section', 'vd-card vd-w3'), top = el('div', 'vd-ch'), newest = S.chSort === 'new';
+    const head2 = el('div'), seg = el('div', 'vd-seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Order videos');
+    head2.append(el('h2', 'vd-h2', 'Videos'), el('p', 'vd-note', st.n + ' videos · ' + (newest ? 'newest upload first, with Day 1, Day 7 and today\'s views' : 'sorted by all-time views') + ' · click one to ' + (EMBED ? 'play it' : 'open its breakdown')));
+    [['new', 'Newest first'], ['views', 'Most viewed']].forEach(([k, label]) => {
+      const b = el('button', null, label); b.type = 'button'; b.setAttribute('aria-pressed', String(S.chSort === k));
+      b.addEventListener('click', () => { if (S.chSort !== k) { S.chSort = k; route(); } });
+      seg.appendChild(b);
+    });
+    top.append(head2, seg); card.appendChild(top);
+    const now = Date.now(), at = (v) => { const t = upTime(v); return t == null || t > now + 864e5 ? -Infinity : t; };  // a future date is a sheet typo
+    const sorted = list.slice().sort(newest ? (a, b) => at(b) - at(a) || (b.views ?? -1) - (a.views ?? -1)
+      : (a, b) => (b.views ?? -1) - (a.views ?? -1) || String(b.published).localeCompare(String(a.published)));
     if (!sorted.some(v => v.video === S.sel)) { S.sel = sorted[0].video; S.playing = false; }
     const wall = el('div', 'vd-wall');
-    sorted.forEach((v, i) => wall.appendChild(tile(v, 'all', i, v.video === S.sel, () => {
+    const pick = (v) => {
       S.sel = v.video; S.playing = true;
       wall.querySelectorAll('.vd-vc').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v.video)));
       drawDeep(); if (window.innerWidth < 1000) $('deep').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    })));
+    };
+    sorted.forEach((v, i) => {
+      if (!newest) { wall.appendChild(tile(v, 'all', i, v.video === S.sel, () => pick(v))); return; }
+      const b = el('button', 'vd-vc'); b.type = 'button';  // the recent-upload card, without its own scroll-to-player behaviour
+      const card2 = recentTile(v, now); card2.childNodes.forEach(n => b.appendChild(n.cloneNode(true)));
+      b.dataset.v = v.video; b.setAttribute('aria-label', card2.getAttribute('aria-label')); b.setAttribute('aria-pressed', String(v.video === S.sel));
+      b.addEventListener('click', () => pick(v));
+      wall.appendChild(b);
+    });
     card.appendChild(wall); row.append(card, $('deep')); box.appendChild(row);
     drawDeep();
   }
