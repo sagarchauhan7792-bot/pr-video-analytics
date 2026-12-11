@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8ldbboCq5tgkpNwJCkkS2hfDJh1ooDTqki9ivfaXDBk=' 'sha256-QmsiFEQCDzK7YjYpYry0rWp47uvE7pC3nw48JJ+3JnI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; connect-src 'self'; frame-src https://www.facebook.com https://www.instagram.com https://www.youtube.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vsfHT8keH0ISx/u/MR1kO8A/6I5eUcHGAhBiQvdsh18=' 'sha256-QmsiFEQCDzK7YjYpYry0rWp47uvE7pC3nw48JJ+3JnI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; connect-src 'self'; frame-src https://www.facebook.com https://www.instagram.com https://www.youtube.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PR video analytics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,6 +18,13 @@ body{margin:0;background:#F3F4FA;color:#14163A;font-family:Inter,system-ui,sans-
 .adm-login button{width:100%;padding:14px;border:0;border-radius:12px;background:#14163A;color:#fff;font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer}
 .adm-login button:hover{background:#2A2C5E}
 .adm-login .err{color:#D32F2F;font-size:13px;margin-top:8px;display:none}
+.pv-load{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1360px;margin:0 auto;padding:10px 24px;background:#FFF8E1;border-bottom:1px solid #F0E0A8;font:500 14px/1.4 Inter,system-ui,sans-serif;color:#5A4500;box-sizing:border-box}
+.pv-load[hidden]{display:none}
+.pv-load[data-state=error] .trk{display:none}
+.pv-load[data-state=error]{background:#FDECEC;border-color:#F3C2C2;color:#8A1F24}
+.pv-load .trk{flex:1 1 160px;height:6px;background:rgba(0,0,0,.08);border-radius:3px;overflow:hidden}
+.pv-load i{display:block;height:100%;width:0;background:#2E3192;transition:width .3s}
+.pv-load button{border:0;border-radius:8px;background:#14163A;color:#fff;font:600 13px/1 Inter,system-ui,sans-serif;padding:8px 14px;cursor:pointer}
 </style>
 <script src="assets/d3.min.js"></script>
 <script src="assets/dashboard-utils.js"></script>
@@ -36,9 +43,7 @@ window.dash = (function () {
     setLink: function(n) { try { history.replaceState(null, '', '#' + n); } catch (e) {} },
     refresh: function() {},
     _load: function() {
-      fetch('data.json', { cache: 'no-cache' }).then(function(r) { if (!r.ok) throw new Error('Data unavailable'); return r.json(); })
-        .then(function(rows) { sets.videos = { status: 'ok', data: PV.records(rows) }; PV.showFreshness(sets.videos.data); run(); })
-        .catch(function() { sets.videos = { status: 'error', data: [] }; run(); });
+      loadVideos(1);
       sets.checks = { status: 'loading', data: [] };
       fetch('checks.json', { cache: 'no-cache' }).then(function(r) { if (!r.ok) throw new Error('Data unavailable'); return r.json(); })
         .then(function(c) { if (c.status === 'unavailable') throw new Error('Checks unavailable'); (c.items || []).forEach(function(x) { x.url = PV.url(x.url); }); sets.checks = { status: 'ok', data: [c] }; run(); })
@@ -46,12 +51,51 @@ window.dash = (function () {
     }
   };
   var run = function() { subs.forEach(function(f) { f(); }); };
+  // data.json is several MB: show how far it has got, retry a stalled or failed download, and offer a Retry button
+  var EXPECT = 5824958, TRIES = 3;
+  var bar = function(text, pct, retry) {
+    var b = document.getElementById('pvLoad'); if (!b) return;
+    b.hidden = text == null; if (text == null) return;
+    b.querySelector('span').textContent = text;
+    b.querySelector('i').style.width = (pct == null ? 0 : Math.max(2, Math.min(100, pct))) + '%';
+    b.querySelector('button').hidden = !retry; b.dataset.state = retry ? 'error' : 'loading';
+  };
+  var mb = function(n) { return (n / 1048576).toFixed(1) + ' MB'; };
+  var loadVideos = function(attempt) {
+    var ctl = window.AbortController ? new AbortController() : null, got = 0, last = Date.now();
+    var watch = setInterval(function() { if (Date.now() - last > 25000 && ctl) ctl.abort(); }, 2000);
+    bar('Loading video data' + (attempt > 1 ? ' (try ' + attempt + ' of ' + TRIES + ')' : '') + '... this can take a while on a slow connection', 0);
+    fetch('data.json', { cache: 'no-cache', signal: ctl ? ctl.signal : undefined }).then(function(r) {
+      if (!r.ok) throw new Error('Data unavailable');
+      if (!r.body || !r.body.getReader || !window.TextDecoder) return r.json();
+      var reader = r.body.getReader(), parts = [];
+      var pump = function() {
+        return reader.read().then(function(x) {
+          if (x.done) { var all = new Uint8Array(got), o = 0; parts.forEach(function(c) { all.set(c, o); o += c.length; }); return JSON.parse(new TextDecoder().decode(all)); }
+          parts.push(x.value); got += x.value.length; last = Date.now();
+          bar('Loading video data: ' + mb(got) + ' of ' + mb(EXPECT) + (attempt > 1 ? ' (try ' + attempt + ' of ' + TRIES + ')' : ''), 100 * got / EXPECT);
+          return pump();
+        });
+      };
+      return pump();
+    }).then(function(rows) {
+      clearInterval(watch); bar(null);
+      sets.videos = { status: 'ok', data: PV.records(rows) }; PV.showFreshness(sets.videos.data); run();
+    }).catch(function() {
+      clearInterval(watch);
+      if (attempt < TRIES) { bar('Connection dropped, trying again...', 0); setTimeout(function() { loadVideos(attempt + 1); }, 2000 * attempt); return; }
+      sets.videos = { status: 'error', data: [] }; run();
+      bar('Could not load the video data: the connection is too slow or was interrupted.', 0, true);
+    });
+  };
+  document.addEventListener('click', function(e) { if (e.target && e.target.id === 'pvRetry') { sets.videos = { status: 'loading', data: [] }; run(); loadVideos(1); } });
   var t; window.addEventListener('resize', function() { clearTimeout(t); t = setTimeout(run, 150); });
   return api;
 })();
 document.addEventListener('DOMContentLoaded', function () { window.dash._load(); });
 </script>
 </head><body>
+<div class="pv-load" id="pvLoad" role="status" aria-live="polite"><span>Loading video data...</span><span class="trk"><i></i></span><button type="button" id="pvRetry" hidden>Retry</button></div>
 <div id="dash-root">
 <style>
 #dash-root{--dash-gutter:0}
