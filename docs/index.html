@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-doHOGYxm+LBA4AvqvlZHBnAX4qwKhSKkggAwEOF6tq0=' 'sha256-QmsiFEQCDzK7YjYpYry0rWp47uvE7pC3nw48JJ+3JnI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; connect-src 'self'; frame-src https://www.facebook.com https://www.instagram.com https://www.youtube.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-73DYVTIF+Xkns/W/lhFxTNCG+rNn7oSt5dMOoZsMW44=' 'sha256-QmsiFEQCDzK7YjYpYry0rWp47uvE7pC3nw48JJ+3JnI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; connect-src 'self'; frame-src https://www.facebook.com https://www.instagram.com https://www.youtube.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PR video analytics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -52,7 +52,7 @@ window.dash = (function () {
   };
   var run = function() { subs.forEach(function(f) { f(); }); };
   // data.json is several MB: show how far it has got, retry a stalled or failed download, and offer a Retry button
-  var EXPECT = 5825660, TRIES = 3;
+  var EXPECT = 5944970, TRIES = 3;
   var bar = function(text, pct, retry) {
     var b = document.getElementById('pvLoad'); if (!b) return;
     b.hidden = text == null; if (text == null) return;
@@ -1937,5 +1937,5 @@ dash.calc('status', {
 </script>
 
 </div>
-<p class="pv-foot" id="admFoot">Dashboard built 11 Dec 2026. Public counts as shown on each platform; Instagram via Apify, Facebook and YouTube via Bright Data, our own Facebook Pages via Meta Graph API.</p>
+<p class="pv-foot" id="admFoot">Dashboard built 12 Dec 2026. Public counts as shown on each platform; Instagram via Apify, Facebook and YouTube via Bright Data, our own Facebook Pages via Meta Graph API.</p>
 </body></html>
