@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-imHJ6C+DEsAqgFgIZbpkQ4Auv1hC6EkIrWQUHWg4lBI=' 'sha256-QmsiFEQCDzK7YjYpYry0rWp47uvE7pC3nw48JJ+3JnI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; connect-src 'self'; frame-src https://www.facebook.com https://www.instagram.com https://www.youtube.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BMB+B9xbIQJBXPog/PCuTehTZnK0uRVbnoQrZm/+JCU=' 'sha256-s5YmvjKQ8O69aGJNJCPA5BlbQb/I870HdDxzDuri5ew='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; connect-src 'self'; frame-src https://www.facebook.com https://www.instagram.com https://www.youtube.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PR video analytics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -52,7 +52,7 @@ window.dash = (function () {
   };
   var run = function() { subs.forEach(function(f) { f(); }); };
   // data.json is several MB: show how far it has got, retry a stalled or failed download, and offer a Retry button
-  var EXPECT = 8064466, TRIES = 3;
+  var EXPECT = 8230698, TRIES = 3;
   var bar = function(text, pct, retry) {
     var b = document.getElementById('pvLoad'); if (!b) return;
     b.hidden = text == null; if (text == null) return;
@@ -355,6 +355,8 @@ document.addEventListener('DOMContentLoaded', function () { window.dash._load();
 .vd-ct .na{color:var(--mut2);font-weight:500}
 #fix-list .vd-ct th,#fix-list .vd-ct td{text-align:left}
 #fix-list .vd-ct{min-width:1000px}
+.vd-inf th:nth-child(3),.vd-inf td:nth-child(3),.vd-inf th:nth-child(4),.vd-inf td:nth-child(4),.vd-inf th:nth-child(5),.vd-inf td:nth-child(5){text-align:left}
+.vd-inf a{color:var(--lnk);font-weight:600;text-decoration:none}
 .vd-snapnote{max-width:360px;font-size:12px;line-height:1.45;color:var(--ink2);text-align:right;margin:0}
 @media (max-width:720px){.vd-snapnote{text-align:left;max-width:none}}
 .vd-gt{min-width:640px}.vd-gt th,.vd-gt td{text-align:left!important}
@@ -568,7 +570,7 @@ document.addEventListener('DOMContentLoaded', function () { window.dash._load();
 
 <div class="vd-topbar">
   <div class="vd-brand"><span class="vd-logo"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#FFFFFF"></path></svg></span>PR Video Analytics</div>
-  <nav class="vd-links" aria-label="Sections"><a href="#overview" aria-current="page">Overview</a><a href="#/recent">Recent uploads</a><a href="#/sources">Sources</a><a href="#/source/Community">Community</a><a href="#wall-card">Videos</a><a href="#compare">Compare</a><a href="#comments">Comments</a><a href="#sheet-check">Sheet check</a><a href="#all-videos">All videos</a></nav>
+  <nav class="vd-links" aria-label="Sections"><a href="#overview" aria-current="page">Overview</a><a href="#/recent">Recent uploads</a><a href="#/sources">Sources</a><a href="#/source/Community">Community</a><a href="#/source/HIIMS%20influencers">HIIMS influencers</a><a href="#wall-card">Videos</a><a href="#compare">Compare</a><a href="#comments">Comments</a><a href="#sheet-check">Sheet check</a><a href="#all-videos">All videos</a></nav>
   <select class="vd-sel vd-month" id="f-month" aria-label="Month"><option value="">All months</option></select>
 </div>
 <div class="vd-browse" id="browse" hidden></div>
@@ -580,7 +582,7 @@ document.addEventListener('DOMContentLoaded', function () { window.dash._load();
 <section class="vd-hero" id="overview" data-source="videos">
   <header class="vd-head">
     <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
-      <p class="vd-eye">PR video analytics · Inhouse ai videos · Sanjay Agency · Internal PR</p>
+      <p class="vd-eye">PR video analytics · Inhouse ai videos · Sanjay Agency · Internal PR · HIIMS influencers</p>
       <h1 class="vd-title">Video performance</h1>
       <p class="vd-sub">Day 1 = counts 24 hours after upload · Day 7 = counts after the first 7 days · Day 30 = counts after the first 30 days · All time = counts today. Click any video to watch it.</p>
     </div>
@@ -1433,13 +1435,23 @@ dash.calc('status', {
     return d;
   }
   const href = (...parts) => '#/' + parts.map(encodeURIComponent).join('/');
-  const sourcesList = () => [...new Set(['Inhouse ai videos', 'Sanjay Agency', 'Internal PR', 'Community', ...rows.map(v => v.source)])].filter(x => x === 'Community' || rows.some(v => v.source === x));
+  const HIIMS = 'HIIMS influencers';  // its own page: the details and counts typed in its sheet beside the live counts
+  const people = (list) => groupBy(list.filter(v => chanOf(v) !== 'Name missing'), chanOf).size;  // rows without a name are not one person
+  const sourcesList = () => [...new Set(['Inhouse ai videos', 'Sanjay Agency', 'Internal PR', 'Community', HIIMS, ...rows.map(v => v.source)])].filter(x => x === 'Community' || (x === HIIMS && ALL.some(v => v.source === HIIMS)) || rows.some(v => v.source === x));
   function costLine(st) {
     if (st.perVideo) return inr(st.rate) + ' per video · ' + inr(st.spent) + ' spent so far';
     if (st.committed != null) return inr(st.committed) + ' a month' + (st.promised ? ' for ' + st.promised + ' videos' : '') + ' · ' + inr(st.rate) + ' per video · ' + inr(st.spent) + ' so far';
     return 'No amount in the PR Video Costs sheet yet';
   }
   function sourceBox(src) {
+    if (src === HIIMS) {  // the sheet has months, not dates, so this box does not follow the month chosen at the top
+      const all = ALL.filter(v => v.source === HIIMS), s = stats(all), typed = all.filter(v => info(v).views != null);
+      const b = el('a', 'vd-sbox'); b.href = href('source', HIIMS);
+      const t = el('h3'); t.append(HIIMS, el('span', 'go', 'See influencers →'));
+      b.append(t, el('span', 'vd-note', people(all) + ' influencers · ' + s.n + ' videos · ' + s.got + ' with live views · all months'));
+      kv(b, [[typed.length ? big(sum(typed, v => info(v).views)) : '—', 'Views typed in sheet'], [s.got ? big(s.views) : '—', 'Live views'], [s.got ? big(s.avg) : '—', 'Live avg per video']]);
+      return b;
+    }
     const list = rows.filter(v => v.source === src), st = stats(list), chans = groupBy(list, chanOf).size;
     const a = el('a', 'vd-sbox'); a.href = href('source', src);
     const h = el('h3'); h.append(src, el('span', 'go', 'See channels →')); a.appendChild(h);
@@ -1490,7 +1502,56 @@ dash.calc('status', {
     }
     search.addEventListener('input', render); render(); box.appendChild(card);
   }
+  const info = (v) => v.sheet_info && typeof v.sheet_info === 'object' ? v.sheet_info : {};
+  function pageInfluencers(box) {
+    const all = ALL.filter(v => v.source === HIIMS), F = S.hiims = S.hiims || { q: '', month: '', sort: 'sheet' };
+    box.appendChild(crumb([['Sources', '#/sources'], [HIIMS]]));
+    if (!all.length) { box.appendChild(el('p', 'vd-empty', 'No videos yet. They appear here after the next refresh.')); return; }
+    const head = el('section', 'vd-card'), kpis = el('div');
+    head.append(el('h1', 'vd-btitle', HIIMS), el('p', 'vd-note', 'Influencers who visited a hospital for a therapy. “Sheet” counts are typed in the sheet; “live” counts come from the platform. The two are never added together.'), kpis);
+    const card = el('section', 'vd-card'), top = el('div', 'vd-ch'), tools = el('div'), note = el('p', 'vd-note');
+    tools.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px';
+    const pick = (label, opts, key) => {
+      const s = el('select', 'vd-sel'); s.setAttribute('aria-label', label);
+      opts.forEach(([v, t]) => { const o = el('option', null, t); o.value = v; s.appendChild(o); });
+      s.value = opts.some(o => o[0] === F[key]) ? F[key] : opts[0][0]; F[key] = s.value;
+      s.addEventListener('change', () => { F[key] = s.value; render(); }); return s;
+    };
+    const search = el('input', 'vd-sel'); search.type = 'search'; search.placeholder = 'Name, hospital or therapy'; search.value = F.q;
+    search.setAttribute('aria-label', 'Search HIIMS influencers'); search.addEventListener('input', () => { F.q = search.value; render(); });
+    const months = [...new Set(all.map(v => info(v).month).filter(Boolean))];  // in sheet order
+    tools.append(search, pick('Month in the sheet', [['', 'All months'], ...months.map(m => [m, m])], 'month'),
+      pick('Sort influencers', [['sheet', 'Most sheet views'], ['live', 'Most live views'], ['followers', 'Most followers'], ['name', 'Name']], 'sort'));
+    const ttl = el('div'); ttl.append(el('h2', 'vd-h2', 'Influencers'), note); top.append(ttl, tools); card.appendChild(top);
+    const wrap = el('div', 'vd-ctw'), table = el('table', 'vd-ct vd-inf'), th = el('thead'), hr = el('tr'), tb = el('tbody');
+    ['Influencer', 'Video', 'Month', 'Hospital', 'Therapy', 'Followers', 'Sheet views', 'Live views', 'Live likes', 'Sheet likes', 'Sheet shares', 'Sheet saves', 'Sheet comments']
+      .forEach(t => hr.appendChild(el('th', null, t)));
+    th.appendChild(hr); table.append(th, tb); wrap.appendChild(table); card.appendChild(wrap);
+    const num = (n) => n == null ? el('td', 'na', '—') : el('td', null, full(n));
+    function render() {
+      const q = F.q.trim().toLowerCase(), val = { sheet: v => info(v).views, live: v => v.views, followers: v => info(v).followers }[F.sort];
+      const list = all.filter(v => (!F.month || info(v).month === F.month) && [chanOf(v), info(v).hospital, info(v).therapy].join(' ').toLowerCase().includes(q))
+        .sort((a, b) => val ? (val(b) ?? -1) - (val(a) ?? -1) : chanOf(a).localeCompare(chanOf(b)));
+      const typed = list.filter(v => info(v).views != null), st = stats(list);
+      kpis.textContent = '';
+      kv(kpis, [[String(people(list)), 'Influencers'], [String(list.length), 'Videos'], [typed.length ? big(sum(typed, v => info(v).views)) : '—', 'Views typed in sheet'],
+        [typed.length ? big(sum(typed, v => info(v).views) / typed.length) : '—', 'Sheet avg per video'], [st.got ? big(st.views) : '—', 'Live views'], [st.got + ' / ' + st.n, 'Videos with live views']], true);
+      note.textContent = list.length + ' of ' + all.length + ' videos' + (typed.length < list.length ? ' · ' + (list.length - typed.length) + ' without views in the sheet' : '');
+      tb.textContent = '';
+      list.forEach(v => {
+        const i = info(v), tr = el('tr'), nm = el('td'), a = el('a', null, chanOf(v)), lk = el('td');
+        a.href = href('channel', HIIMS, chanOf(v)); nm.appendChild(a);
+        if (v.url) { const u = el('a', null, 'Open ↗'); u.href = v.url; u.target = '_blank'; u.rel = 'noopener noreferrer'; lk.appendChild(u); }
+        tr.append(nm, lk, el('td', null, i.month || '—'), el('td', null, i.hospital || '—'), el('td', null, i.therapy || '—'), num(i.followers), num(i.views), num(v.views), num(v.likes),
+          num(i.likes), num(i.shares), num(i.saves), num(i.comments));
+        tb.appendChild(tr);
+      });
+      if (!list.length) { const tr = el('tr'), td = el('td', 'vd-note', 'No matching influencers'); td.colSpan = 13; tr.appendChild(td); tb.appendChild(tr); }
+    }
+    render(); box.append(head, card);
+  }
   function pageSource(box, src) {
+    if (src === HIIMS) { pageInfluencers(box); return; }
     const list = rows.filter(v => v.source === src);
     box.appendChild(crumb([['Sources', '#/sources'], [src]]));
     if (src === 'Community') communityDirectory(box);
@@ -1526,7 +1587,7 @@ dash.calc('status', {
     card.appendChild(g); box.appendChild(card);
   }
   function pageChannel(box, src, name) {
-    const list = rows.filter(v => v.source === src && chanOf(v) === name);
+    const list = (src === HIIMS ? ALL : rows).filter(v => v.source === src && chanOf(v) === name);
     box.appendChild(crumb([['Sources', '#/sources'], [src, href('source', src)], [name]]));
     if (!list.length) { box.appendChild(el('p', 'vd-empty', 'No videos for this channel.')); return; }
     const st = stats(list), head = el('section', 'vd-card'), hh = el('div', 'vd-chh'), t = el('div', 'tx');
@@ -1582,7 +1643,7 @@ dash.calc('status', {
     const kids = [...box.parentElement.children].filter(n => n !== box && !n.classList.contains('vd-topbar'));
     const page = parts[0] === '' && ['sources', 'source', 'channel', 'recent'].includes(parts[1]) ? parts[1] : null;
     const recent = $('recent'); recentHome = recentHome || recent.parentElement;
-    const here = page === 'recent' ? '#/recent' : page ? '#/sources' : '#' + (raw || 'overview');
+    const here = page === 'recent' ? '#/recent' : parts[2] === HIIMS && (page === 'source' || page === 'channel') ? href('source', HIIMS) : page ? '#/sources' : '#' + (raw || 'overview');
     document.querySelectorAll('.vd-links a').forEach(a => { if (a.getAttribute('href') === here) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (page !== 'recent' && recent.parentElement !== recentHome) { recent.hidden = true; recentHome.insertBefore(recent, recentHome.querySelector('.vd-source-main')); }
     if (!page || !rows.length) {
@@ -1937,5 +1998,5 @@ dash.calc('status', {
 </script>
 
 </div>
-<p class="pv-foot" id="admFoot">Dashboard built 01 Jan 2027. Public counts as shown on each platform; Instagram via Apify, Facebook and YouTube via Bright Data, our own Facebook Pages via Meta Graph API.</p>
+<p class="pv-foot" id="admFoot">Dashboard built 02 Jan 2027. Public counts as shown on each platform; Instagram via Apify, Facebook and YouTube via Bright Data, our own Facebook Pages via Meta Graph API.</p>
 </body></html>
